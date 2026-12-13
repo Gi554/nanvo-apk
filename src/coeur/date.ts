@@ -32,6 +32,13 @@ export function aujourdhui(maintenant = new Date()): string {
   return `${maintenant.getFullYear()}-${deux(maintenant.getMonth() + 1)}-${deux(maintenant.getDate())}`;
 }
 
+/** « 2026-12-31 » et 1 donnent « 2027-01-01 ». */
+export function decalerJour(jour: string, nombre: number): string {
+  const date = new Date(`${jour}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + nombre);
+  return date.toISOString().slice(0, 10);
+}
+
 /** Ajoute les barres pendant la saisie : « 0503 » devient « 05/03 ». */
 export function mettreEnDate(saisie: string): string {
   const chiffres = saisie.replace(/\D/g, "").slice(0, 8);
