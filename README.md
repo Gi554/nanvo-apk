@@ -1,6 +1,9 @@
 # Nanvo APK
 
-Application Android de Nanvo.
+Application Android des membres Nanvo.
 
-- `main` : version stable
-- `dev` : développement en cours
+- [Règles du projet](REGLES.md)
+- [Architecture](docs/architecture.md)
+- [À corriger sur le serveur](docs/serveur-a-corriger.md)
+
+`main` : version stable. `dev` : développement en cours.
