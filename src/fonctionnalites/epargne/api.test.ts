@@ -19,6 +19,11 @@ it("affiche le solde retirable, sans les intérêts estimés", async () => {
   expect(await lireEpargne()).toEqual({ solde: 12500 });
 });
 
+it("compte aussi l'argent des objectifs", async () => {
+  repondre({ solde_retirable: "10000.00", solde_total: "16000.00" });
+  expect(await lireEpargne()).toEqual({ solde: 16000 });
+});
+
 it("refuse un solde illisible au lieu d'afficher un faux montant", async () => {
   repondre({ solde_retirable: "12500.50" });
   await expect(lireEpargne()).rejects.toThrow();
@@ -33,7 +38,7 @@ it.each([
 ])("statut %s, transaction %s : %s", async (statut, a_transaction, etat) => {
   repondre({ results: [{ ...cotisation, statut, a_transaction }] });
   expect((await lirePieces())[0]).toEqual({
-    id: 7, montant: 500, jour: "2026-12-13", numeroTontine: 1, tontine: "Marché Dantokpa", etat,
+    id: 7, montant: 500, jour: "2026-12-13", numeroTontine: 1, tontine: "Marché Dantokpa", numeroObjectif: null, objectif: null, etat,
   });
 });
 

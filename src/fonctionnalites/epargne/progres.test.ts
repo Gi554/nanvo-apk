@@ -17,7 +17,7 @@ it.each([
 });
 
 const piece = (jour: string, autres: Partial<Piece> = {}): Piece => ({
-  id: 1, montant: lireMontant(500), jour, numeroTontine: 1, tontine: null, etat: "posee", ...autres,
+  id: 1, montant: lireMontant(500), jour, numeroTontine: 1, tontine: null, numeroObjectif: null, objectif: null, etat: "posee", ...autres,
 });
 
 it("range les pièces posées du lundi au dimanche", () => {

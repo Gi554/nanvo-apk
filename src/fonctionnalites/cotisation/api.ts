@@ -21,6 +21,7 @@ const schemaSuivi = z
     tontine: z.number().int(),
     tontine_nom: z.string(),
     montant: schemaMontant,
+    objectif: z.number().int().nullish(),
     statut: z.enum(["en_attente", "initiee", "validee", "echouee"]),
     transaction: z
       .object({ statut: z.enum(["pending", "approved", "transferred", "declined", "refunded"]) })
@@ -31,6 +32,7 @@ const schemaSuivi = z
     montant: c.montant,
     /** Numéro de la tontine, ou null pour l'épargne personnelle. */
     tontine: c.tontine_nom.startsWith(PREFIXE_EPARGNE) ? null : c.tontine,
+    objectif: c.objectif ?? null,
     etat: etatPaiement(c.statut, c.transaction?.statut),
   }));
 
@@ -91,13 +93,15 @@ async function envoyer({ chemin, corps, lues, ancienne, possible }: Envoi): Prom
 }
 
 /** Le serveur crée une cotisation à chaque envoi : celle qu'on cherche n'existait pas avant. */
-export const poserPiece = ({ montant, reseau }: { montant: Montant; reseau: Reseau }) =>
+type NouvellePiece = { montant: Montant; reseau: Reseau; objectif?: number | null };
+
+export const poserPiece = ({ montant, reseau, objectif = null }: NouvellePiece) =>
   envoyer({
     chemin: "/epargne/cotiser/",
-    corps: { montant, reseau },
+    corps: { montant, reseau, ...(objectif !== null && { objectif }) },
     lues: 20,
     ancienne: () => true,
-    possible: (piece) => piece.tontine === null && piece.montant === montant,
+    possible: (piece) => piece.tontine === null && piece.montant === montant && piece.numeroObjectif === objectif,
   });
 
 const payeeOuEnCours = ({ etat }: Piece) => etat === "posee" || etat === "attente";

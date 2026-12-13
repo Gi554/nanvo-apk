@@ -73,7 +73,7 @@ function Suivi({ id }: { id: number }) {
         <View style={styles.boutons}>
           <Bouton titre={t("commun.reessayer")} onPress={() =>
               tontine === null
-                ? router.replace("/poser")
+                ? router.replace({ pathname: "/poser", params: data?.objectif ? { objectif: data.objectif } : {} })
                 : router.replace({ pathname: "/tontine/payer/[id]", params: { id: tontine } })
             } />
           <Bouton genre="lien" {...sortie} />

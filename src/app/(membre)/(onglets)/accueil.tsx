@@ -15,6 +15,8 @@ import { LignePiece } from "@/fonctionnalites/epargne/LignePiece";
 import { ecrireSemaine, MaSemaine } from "@/fonctionnalites/epargne/MaSemaine";
 import { prochainPalier } from "@/fonctionnalites/epargne/progres";
 import { useDocuments } from "@/fonctionnalites/identite/hooks";
+import { useObjectifs } from "@/fonctionnalites/objectif/hooks";
+import { MesObjectifs } from "@/fonctionnalites/objectif/MesObjectifs";
 import { useProfil } from "@/fonctionnalites/session/hooks";
 import { CarteTontine } from "@/fonctionnalites/tontine/CarteTontine";
 import { useTontines } from "@/fonctionnalites/tontine/hooks";
@@ -47,6 +49,7 @@ export default function Accueil() {
   const profil = useProfil();
   const epargne = useEpargne();
   const pieces = usePieces();
+  const objectifs = useObjectifs();
   const tontines = useTontines();
   const documents = useDocuments();
 
@@ -61,7 +64,7 @@ export default function Accueil() {
   const identite = documents.data?.etat;
   const enCours = tontines.data?.filter((tontine) => tontine.etat === "enCours").slice(0, 2) ?? [];
   const erreur = epargne.error ?? pieces.error;
-  const lectures = [epargne, pieces, tontines, documents, profil];
+  const lectures = [epargne, pieces, objectifs, tontines, documents, profil];
   const recharge = epargne.isRefetching || pieces.isRefetching;
   const recharger = () => lectures.forEach((lecture) => void lecture.refetch());
 
@@ -115,8 +118,13 @@ export default function Accueil() {
           <Raccourci dessin="retraite" nom={t("accueil.retraite")} onPress={() => router.push("/retraite")} />
           <Raccourci dessin="historique" nom={t("accueil.historique")} onPress={() => router.push("/historique")} />
         </Animated.View>
-        {pieces.data && (
+        {objectifs.data && (
           <Animated.View entering={arrivee(1)}>
+            <MesObjectifs objectifs={objectifs.data} />
+          </Animated.View>
+        )}
+        {pieces.data && (
+          <Animated.View entering={arrivee(2)}>
             <MaSemaine pieces={pieces.data} />
           </Animated.View>
         )}
@@ -130,7 +138,7 @@ export default function Accueil() {
           <CarteTontine key={tontine.id} tontine={tontine} moi={profil.data?.id} />
         ))}
         {tontines.data?.length === 0 && (
-          <Animated.View entering={arrivee(2)}>
+          <Animated.View entering={arrivee(3)}>
             <Pressable
               accessibilityRole="button"
               onPress={() => router.push("/tontines")}
@@ -145,7 +153,7 @@ export default function Accueil() {
           </Animated.View>
         )}
         {!!pieces.data?.length && (
-          <Animated.View entering={arrivee(3)}>
+          <Animated.View entering={arrivee(4)}>
             <Texte genre="fort" accessibilityRole="header">
               {t("accueil.pieces")}
             </Texte>

@@ -43,6 +43,8 @@ const routes = {
   "(membre)/(onglets)/accueil": ecran("accueil"),
   "(membre)/(onglets)/profil": ecran("profil"),
   "(membre)/(onglets)/tontines": ecran("tontines"),
+  "(membre)/nouvel-objectif": ecran("nouvel objectif"),
+  "(membre)/objectif/[id]": ecran("objectif"),
   "(membre)/nouvelle-tontine": ecran("nouvelle tontine"),
   "(membre)/rejoindre": ecran("rejoindre"),
   "(membre)/tontine/[id]": ecran("tontine"),

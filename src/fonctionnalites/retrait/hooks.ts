@@ -1,7 +1,6 @@
 import { useIsMutating, useMutation, useQuery } from "@tanstack/react-query";
 
 import { demanderEmpreinte } from "@/coeur/empreinte";
-import type { Montant } from "@/coeur/montant";
 import { requetes } from "@/coeur/requetes";
 import { t } from "@/coeur/textes";
 
@@ -10,8 +9,8 @@ import * as api from "./api";
 const CLE_ENVOI = ["retrait-envoi"];
 
 // Rangé sous « epargne » : poser une pièce ou retirer change les deux.
-export const useConditions = () =>
-  useQuery({ queryKey: ["epargne", "conditions"], queryFn: api.lireConditions, staleTime: 0 });
+export const useConditions = (objectif: number | null) =>
+  useQuery({ queryKey: ["epargne", "conditions", objectif], queryFn: () => api.lireConditions(objectif), staleTime: 0 });
 export const useRetraits = () =>
   useQuery({ queryKey: ["epargne", "retraits"], queryFn: api.lireRetraits, staleTime: 0 });
 
@@ -27,10 +26,10 @@ const relire = () => requetes.invalidateQueries({ queryKey: ["epargne"] });
 export function useDemanderRetrait() {
   const mutation = useMutation({
     mutationKey: CLE_ENVOI,
-    mutationFn: async (montant: Montant) => {
+    mutationFn: async (demande: api.Demande) => {
       // L'empreinte est redemandée même si l'appli vient d'être ouverte (règle « Sécurité », point 4).
       if ((await demanderEmpreinte(t("retirer.empreinte"))) === "non") throw new EmpreinteRefusee();
-      await api.demanderRetrait(montant);
+      await api.demanderRetrait(demande);
     },
     onSettled: relire,
   });

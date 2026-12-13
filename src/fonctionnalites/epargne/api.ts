@@ -6,9 +6,12 @@ import { schemaMontant } from "@/coeur/montant";
 /** Le serveur range l'épargne personnelle dans une tontine dont le nom commence ainsi. */
 export const PREFIXE_EPARGNE = "[sys:pension]";
 
-// Le solde affiché est ce que le membre peut retirer. Les intérêts estimés n'y
-// sont pas : ils ne sont pas garantis.
-const schemaEpargne = z.object({ solde_retirable: schemaMontant }).transform((e) => ({ solde: e.solde_retirable }));
+// Le solde affiché est l'argent du membre. Les intérêts estimés n'y sont pas :
+// ils ne sont pas garantis.
+const schemaEpargne = z
+  // « solde_total » compte aussi les objectifs. Un serveur plus ancien ne l'envoie pas : tout y est retirable.
+  .object({ solde_retirable: schemaMontant, solde_total: schemaMontant.optional() })
+  .transform((e) => ({ solde: e.solde_total ?? e.solde_retirable }));
 
 const schemaPiece = z
   .object({
@@ -19,6 +22,8 @@ const schemaPiece = z
     date_echeance: z.iso.date(),
     statut: z.enum(["en_attente", "initiee", "validee", "echouee"]),
     a_transaction: z.boolean(),
+    objectif: z.number().int().nullish(),
+    objectif_nom: z.string().nullish(),
   })
   .transform((c) => ({
     id: c.id,
@@ -26,6 +31,8 @@ const schemaPiece = z
     jour: c.date_echeance,
     numeroTontine: c.tontine,
     tontine: c.tontine_nom.startsWith(PREFIXE_EPARGNE) ? null : c.tontine_nom,
+    numeroObjectif: c.objectif ?? null,
+    objectif: c.objectif_nom ?? null,
     etat: etatPiece(c.statut, c.a_transaction),
   }));
 

@@ -30,8 +30,8 @@ const echec = (genre: "reseau" | "serveur" | "refus") => () => {
   throw new ErreurApi(genre);
 };
 
-async function poser() {
-  const issue = poserPiece({ montant: lireMontant(500), reseau: "mtn" }).then(
+async function poser(objectif: number | null = null) {
+  const issue = poserPiece({ montant: lireMontant(500), reseau: "mtn", objectif }).then(
     (id) => ({ id }),
     (erreur: unknown) => ({ erreur }),
   );
@@ -52,6 +52,11 @@ it.each(["reseau", "serveur"] as const)("réponse perdue (%s) : retrouve le paie
   serveur([[ligne(1)], [ligne(1)], [ligne(2), ligne(1)]], echec(genre));
   expect(await poser()).toEqual({ id: 2 });
   expect(envois).toBe(1);
+});
+
+it("réponse perdue : ne confond pas avec une pièce du même montant posée ailleurs", async () => {
+  serveur([[], [ligne(2)], [{ ...ligne(3), objectif: 4, objectif_nom: "École" }, ligne(2)]], echec("reseau"));
+  expect(await poser(4)).toEqual({ id: 3 });
 });
 
 it("réponse perdue et aucune trace : le dit, sans jamais renvoyer", async () => {
