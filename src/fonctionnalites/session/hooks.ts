@@ -4,6 +4,7 @@ import { create } from "zustand";
 import { ErreurApi } from "@/coeur/erreurs";
 import { garderJetons, oublierJetons } from "@/coeur/jetons";
 import { requetes } from "@/coeur/requetes";
+import { ouvrir } from "@/coeur/verrou";
 
 import * as api from "./api";
 import type { Informations, Profil } from "./api";
@@ -38,6 +39,7 @@ export const useConnecter = () =>
       try {
         const { tokens } = await api.connecter(telephone, motDePasse);
         requetes.clear();
+        ouvrir();
         await garderJetons(tokens);
         return "connecte";
       } catch (erreur) {
@@ -54,6 +56,7 @@ export const useVerifierCode = () =>
     mutationFn: async ({ telephone, code }: { telephone: string; code: string }) => {
       const { tokens } = await api.verifierCode(telephone, code);
       requetes.clear();
+      ouvrir();
       await garderJetons(tokens);
       verifier(null);
     },
