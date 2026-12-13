@@ -1,0 +1,105 @@
+import { z } from "zod";
+
+import { appeler } from "@/coeur/client";
+import { ErreurApi } from "@/coeur/erreurs";
+import { schemaMontant, type Montant } from "@/coeur/montant";
+
+const schemaConditions = z
+  .object({
+    taux_penalite: z.coerce.number().min(0).max(100),
+    age_retraite: z.number().int(),
+    minimum: schemaMontant,
+    solde_retirable: schemaMontant,
+  })
+  .transform((x) => ({
+    taux: x.taux_penalite,
+    ageRetraite: x.age_retraite,
+    minimum: x.minimum,
+    solde: x.solde_retirable,
+  }));
+
+const schemaCalcul = z
+  .object({ montant: schemaMontant, penalite: schemaMontant, montant_net: schemaMontant, taux_penalite: z.coerce.number() })
+  .transform((x) => ({ montant: x.montant, retenue: x.penalite, recu: x.montant_net, taux: x.taux_penalite }));
+
+export type Calcul = z.infer<typeof schemaCalcul>;
+
+const ETATS = {
+  demande: "demande",
+  a_envoyer: "envoi",
+  en_attente: "envoi",
+  reussi: "recu",
+  echoue: "bloque",
+  refuse: "refuse",
+  annule: "annule",
+} as const;
+
+const schemaRetrait = z
+  .object({
+    id: z.number().int(),
+    montant: schemaMontant,
+    penalite: schemaMontant,
+    montant_net: schemaMontant,
+    phone: z.string(),
+    statut: z.enum(["demande", "a_envoyer", "en_attente", "reussi", "echoue", "refuse", "annule"]),
+    motif_decision: z.string(),
+    created_at: z.string(),
+  })
+  .transform((x) => ({
+    id: x.id,
+    montant: x.montant,
+    retenue: x.penalite,
+    recu: x.montant_net,
+    telephone: x.phone,
+    etat: ETATS[x.statut],
+    motif: x.statut === "refuse" ? x.motif_decision.trim() || null : null,
+    jour: x.created_at.slice(0, 10),
+  }));
+
+export type Retrait = z.infer<typeof schemaRetrait>;
+
+export const lireConditions = () => appeler("/epargne/retraits/conditions/", { schema: schemaConditions });
+
+/** Retenue et montant reçu, calculés par le serveur : l'appli ne refait jamais ce calcul. */
+export const calculer = (montant: Montant) =>
+  appeler(`/epargne/retraits/conditions/?montant=${montant}`, { schema: schemaCalcul });
+
+export const lireRetraits = () => appeler("/epargne/retraits/", { schema: z.array(schemaRetrait) });
+
+/** La demande est peut-être enregistrée, mais on ne la retrouve pas. */
+export class RetraitIncertain extends Error {
+  override name = "RetraitIncertain";
+}
+
+const ATTENTE_RECHERCHE = 3_000;
+const RECHERCHES = 4;
+const patienter = (duree: number) => new Promise((suite) => setTimeout(suite, duree));
+
+/**
+ * Envoie une seule demande de retrait.
+ *
+ * Le serveur en crée une à chaque envoi. Si la réponse se perd, on cherche
+ * celle qui n'existait pas avant, sans jamais la renvoyer.
+ */
+export async function demanderRetrait(montant: Montant): Promise<void> {
+  // Si cette lecture échoue, rien n'est parti : l'erreur remonte telle quelle.
+  const connus = new Set((await lireRetraits()).map((retrait) => retrait.id));
+
+  try {
+    await appeler("/epargne/retraits/", { methode: "POST", corps: { montant }, schema: schemaRetrait });
+    return;
+  } catch (erreur) {
+    const perdue = erreur instanceof ErreurApi && ["reseau", "serveur", "inattendu"].includes(erreur.genre);
+    if (!perdue) throw erreur;
+  }
+
+  for (let essai = 0; essai < RECHERCHES; essai++) {
+    await patienter(ATTENTE_RECHERCHE);
+    const retraits = await lireRetraits().catch(() => []);
+    if (retraits.some((retrait) => !connus.has(retrait.id) && retrait.montant === montant)) return;
+  }
+  throw new RetraitIncertain();
+}
+
+export const annulerRetrait = (id: number) =>
+  appeler(`/epargne/retraits/${id}/annuler/`, { methode: "POST", schema: schemaRetrait });

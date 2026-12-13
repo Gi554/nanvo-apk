@@ -75,3 +75,13 @@ Elle est à 0 aujourd'hui (`NANVO_COMMISSION_POURCENTAGE`). Si elle change, les 
 **17. `POST /tontines/<id>/cotiser/` accepte un paiement avant le démarrage.**
 Ce paiement n'est rattaché à aucun tour, donc à aucune cagnotte. L'appli ne le propose pas.
 À faire : refuser tant que la tontine n'a pas démarré.
+
+## Ajouté en faisant les retraits
+
+**18. Deux demandes de retrait identiques peuvent être créées par erreur.**
+`POST /epargne/retraits/` n'a pas de clé pour reconnaître une demande déjà reçue. Si la réponse se perd, l'appli relit la liste avant de laisser recommencer, mais le serveur ne protège pas.
+À faire : accepter un identifiant de demande unique envoyé par l'appli.
+
+**19. Le serveur accepte un retrait sans réseau Mobile Money.**
+L'envoi échoue alors après la validation par l'équipe. L'appli demande le réseau avant.
+À faire : refuser la demande tant que `reseau_mobile_money` est vide.
