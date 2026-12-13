@@ -69,7 +69,7 @@ export default function Code() {
   const erreur = verifier.error ?? renvoyer.error;
 
   return (
-    <EcranFormulaire titre={t("code.titre")}>
+    <EcranFormulaire titre={t("code.titre")} personnage="koffi-sourire">
       <Texte>
         {t("code.envoye")} <Texte genre="fort">{ecrireTelephone(telephone)}</Texte>. {parEmail && t("code.envoyeEmail")}
       </Texte>

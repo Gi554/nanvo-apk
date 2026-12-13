@@ -53,7 +53,7 @@ export default function Poser() {
 
   if (!profil.data) {
     return (
-      <EcranFormulaire titre={t("poser.titre")}>
+      <EcranFormulaire titre={t("poser.titre")} personnage="rachidatou-sourire">
         {profil.isError ? (
           <>
             <Message genre="erreur" texte={messageErreur(profil.error)} />
@@ -68,7 +68,7 @@ export default function Poser() {
 
   if (verification && valable && reseau) {
     return (
-      <EcranFormulaire titre={t("poser.verifier")} onRetour={() => setVerification(false)}>
+      <EcranFormulaire titre={t("poser.verifier")} personnage="dossou-sourire" onRetour={() => setVerification(false)}>
         {erreur && !enCours && (
           <Message
             genre="erreur"
@@ -98,7 +98,7 @@ export default function Poser() {
   }
 
   return (
-    <EcranFormulaire titre={t("poser.titre")}>
+    <EcranFormulaire titre={t("poser.titre")} personnage="rachidatou-sourire">
       {pieces.data?.some((piece) => piece.etat === "attente" && piece.tontine === null) && (
         <Message genre="info" texte={t("poser.dejaEnAttente")} />
       )}

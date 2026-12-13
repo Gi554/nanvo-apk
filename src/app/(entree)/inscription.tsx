@@ -42,7 +42,7 @@ export default function Inscription() {
   }
 
   return (
-    <EcranFormulaire titre={t("inscription.titre")}>
+    <EcranFormulaire titre={t("inscription.titre")} personnage="senan-sourire">
       <Champ
         titre={t("champ.nom")}
         value={nom}

@@ -6,20 +6,24 @@ import { t } from "@/coeur/textes";
 import { Bouton } from "@/ui/Bouton";
 import { LogoAnime } from "@/ui/LogoAnime";
 import { Pagne } from "@/ui/Pagne";
+import { Personnage } from "@/ui/Personnage";
 import { Texte } from "@/ui/Texte";
 import { couleurs, espaces } from "@/ui/theme";
 
-const COLONNES = 4;
+const CARREAUX = 9;
 
 export default function Bienvenue() {
   const { width, height } = useWindowDimensions();
   const marges = useSafeAreaInsets();
-  // Le pagne prend au plus 40 % de la hauteur, pour laisser les boutons visibles sur un petit écran.
-  const lignes = Math.max(1, Math.floor((height * 0.4) / (width / COLONNES)));
+  // Sur un écran large ou couché, la troupe ne doit pas repousser les boutons hors de vue.
+  const troupe = Math.min(width, height * 0.75);
 
   return (
-    <ScrollView style={styles.fond} contentContainerStyle={[styles.page, { paddingTop: marges.top }]} bounces={false}>
-      <Pagne colonnes={COLONNES} lignes={lignes} largeur={width} />
+    <ScrollView style={styles.fond} contentContainerStyle={styles.page} bounces={false}>
+      <View style={[styles.scene, { paddingTop: marges.top + espaces.l }]}>
+        <Personnage nom="troupe" largeur={troupe} seLeve />
+      </View>
+      <Pagne colonnes={CARREAUX} lignes={1} largeur={width} />
       <View style={[styles.contenu, { paddingBottom: marges.bottom + espaces.l }]}>
         <LogoAnime largeur={Math.min(width * 0.5, 220)} />
         <View style={styles.textes}>
@@ -42,7 +46,8 @@ export default function Bienvenue() {
 const styles = StyleSheet.create({
   fond: { backgroundColor: couleurs.bissap },
   page: { flexGrow: 1 },
-  contenu: { flex: 1, padding: espaces.l, paddingTop: espaces.xl, justifyContent: "space-between", gap: espaces.l },
-  textes: { gap: espaces.m },
+  scene: { backgroundColor: couleurs.ciel, alignItems: "center", flexGrow: 1, justifyContent: "flex-end" },
+  contenu: { padding: espaces.l, gap: espaces.l },
+  textes: { gap: espaces.s },
   boutons: { gap: espaces.m },
 });
