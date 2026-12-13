@@ -37,6 +37,8 @@ const ETATS = {
 const schemaRetrait = z
   .object({
     id: z.number().int(),
+    objectif: z.number().int().nullish(),
+    objectif_nom: z.string().nullish(),
     montant: schemaMontant,
     penalite: schemaMontant,
     montant_net: schemaMontant,
@@ -47,6 +49,8 @@ const schemaRetrait = z
   })
   .transform((x) => ({
     id: x.id,
+    numeroObjectif: x.objectif ?? null,
+    objectif: x.objectif_nom ?? null,
     montant: x.montant,
     retenue: x.penalite,
     recu: x.montant_net,
@@ -58,11 +62,17 @@ const schemaRetrait = z
 
 export type Retrait = z.infer<typeof schemaRetrait>;
 
-export const lireConditions = () => appeler("/epargne/retraits/conditions/", { schema: schemaConditions });
+/** Ce qui sort, et d'où : un objectif, ou l'épargne libre si c'est null. */
+export type Demande = { montant: Montant; objectif: number | null };
+
+export const lireConditions = (objectif: number | null) =>
+  appeler(`/epargne/retraits/conditions/${objectif === null ? "" : `?objectif=${objectif}`}`, { schema: schemaConditions });
 
 /** Retenue et montant reçu, calculés par le serveur : l'appli ne refait jamais ce calcul. */
-export const calculer = (montant: Montant) =>
-  appeler(`/epargne/retraits/conditions/?montant=${montant}`, { schema: schemaCalcul });
+export const calculer = ({ montant, objectif }: Demande) =>
+  appeler(`/epargne/retraits/conditions/?montant=${montant}${objectif === null ? "" : `&objectif=${objectif}`}`, {
+    schema: schemaCalcul,
+  });
 
 export const lireRetraits = () => appeler("/epargne/retraits/", { schema: z.array(schemaRetrait) });
 
@@ -81,12 +91,12 @@ const patienter = (duree: number) => new Promise((suite) => setTimeout(suite, du
  * Le serveur en crée une à chaque envoi. Si la réponse se perd, on cherche
  * celle qui n'existait pas avant, sans jamais la renvoyer.
  */
-export async function demanderRetrait(montant: Montant): Promise<void> {
+export async function demanderRetrait({ montant, objectif }: Demande): Promise<void> {
   // Si cette lecture échoue, rien n'est parti : l'erreur remonte telle quelle.
   const connus = new Set((await lireRetraits()).map((retrait) => retrait.id));
 
   try {
-    await appeler("/epargne/retraits/", { methode: "POST", corps: { montant }, schema: schemaRetrait });
+    await appeler("/epargne/retraits/", { methode: "POST", corps: { montant, ...(objectif !== null && { objectif }) }, schema: schemaRetrait });
     return;
   } catch (erreur) {
     const perdue = erreur instanceof ErreurApi && ["reseau", "serveur", "inattendu"].includes(erreur.genre);
@@ -96,7 +106,8 @@ export async function demanderRetrait(montant: Montant): Promise<void> {
   for (let essai = 0; essai < RECHERCHES; essai++) {
     await patienter(ATTENTE_RECHERCHE);
     const retraits = await lireRetraits().catch(() => []);
-    if (retraits.some((retrait) => !connus.has(retrait.id) && retrait.montant === montant)) return;
+    const celuiCi = (retrait: Retrait) => retrait.montant === montant && retrait.numeroObjectif === objectif;
+    if (retraits.some((retrait) => !connus.has(retrait.id) && celuiCi(retrait))) return;
   }
   throw new RetraitIncertain();
 }

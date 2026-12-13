@@ -26,7 +26,7 @@ export function LignePiece({ piece, onSuivre }: Props) {
       <View style={[styles.piece, { backgroundColor: couleurs[FOND[piece.etat]] }]} />
       <View style={styles.milieu}>
         <Texte genre="fort" numberOfLines={1}>
-          {piece.tontine ?? t("piece.epargne")}
+          {piece.tontine ?? piece.objectif ?? t("piece.epargne")}
         </Texte>
         <Texte style={styles.petit}>
           {ecrireJour(piece.jour)} · {t(`piece.${piece.etat}`)}
