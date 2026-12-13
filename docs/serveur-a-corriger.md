@@ -48,3 +48,12 @@ Google l'exige pour les applis qui permettent d'en créer un.
 
 **11. `DEMO_MODE` renvoie le code de vérification dans la réponse.**
 Utile en test. À vérifier : désactivé en production.
+
+## Ajouté en faisant le profil
+
+**12. Le numéro de téléphone se change sans code. À corriger avant tout paiement réel.**
+`PATCH /profil/` accepte un nouveau `phone` sans le vérifier, et les retraits comme les cagnottes partent vers ce numéro. Un téléphone laissé déverrouillé suffit pour détourner l'argent. L'appli n'envoie jamais ce champ, mais le serveur l'accepte toujours.
+À faire : refuser `phone` dans `PATCH /profil/`, et créer un changement de numéro avec mot de passe et code envoyé au nouveau numéro.
+
+**13. Changer de mot de passe laisse les autres téléphones connectés.**
+À faire : fermer les autres sessions dans `password_change`.

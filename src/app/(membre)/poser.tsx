@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { ActivityIndicator, View } from "react-native";
 
 import { messageErreur } from "@/coeur/erreurs";
 import { ecrireMontant, lireMontant, type Montant } from "@/coeur/montant";
@@ -15,22 +15,14 @@ import { Champ } from "@/ui/Champ";
 import { Choix } from "@/ui/Choix";
 import { EcranFormulaire } from "@/ui/EcranFormulaire";
 import { GrandMontant } from "@/ui/GrandMontant";
+import { Ligne } from "@/ui/Ligne";
 import { Message } from "@/ui/Message";
 import { Texte } from "@/ui/Texte";
-import { couleurs, espaces } from "@/ui/theme";
+import { couleurs } from "@/ui/theme";
 
 const MONTANTS = [100, 200, 500, 1000, 2000, 5000].map(lireMontant);
 const OPTIONS_MONTANT = MONTANTS.map((valeur) => ({ valeur, texte: ecrireMontant(valeur) }));
 const OPTIONS_RESEAU = RESEAUX.map((valeur) => ({ valeur, texte: t(`reseau.${valeur}`) }));
-
-function Ligne({ nom, valeur }: { nom: string; valeur: string }) {
-  return (
-    <View accessible style={styles.ligne}>
-      <Texte>{nom}</Texte>
-      <Texte genre="fort">{valeur}</Texte>
-    </View>
-  );
-}
 
 export default function Poser() {
   const profil = useProfil();
@@ -130,15 +122,3 @@ export default function Poser() {
     </EcranFormulaire>
   );
 }
-
-const styles = StyleSheet.create({
-  ligne: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    gap: espaces.s,
-    paddingVertical: espaces.m,
-    borderBottomWidth: 1,
-    borderBottomColor: couleurs.dragee,
-  },
-});
