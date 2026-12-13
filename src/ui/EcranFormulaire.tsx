@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import type { ReactNode } from "react";
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { KeyboardAvoidingView, Pressable, RefreshControl, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 
@@ -16,17 +16,34 @@ type Props = {
   children: ReactNode;
   /** Par défaut, revient à l'écran précédent. */
   onRetour?: () => void;
+  /** Permet de recharger en tirant vers le bas. */
+  onRecharger?: () => void;
+  recharge?: boolean;
 };
 
 const ecranPrecedent = () => (router.canGoBack() ? router.back() : router.replace("/"));
 
 /** Bandeau bissap et panneau blanc en forme d'arche, commun aux écrans où l'on écrit. */
-export function EcranFormulaire({ titre, personnage, children, onRetour = ecranPrecedent }: Props) {
+export function EcranFormulaire({
+  titre,
+  personnage,
+  children,
+  onRetour = ecranPrecedent,
+  onRecharger,
+  recharge = false,
+}: Props) {
   const marges = useSafeAreaInsets();
   const etroit = useWindowDimensions().width < 360;
   return (
     <KeyboardAvoidingView behavior="padding" style={styles.fond}>
-      <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled" bounces={false}>
+      <ScrollView
+        contentContainerStyle={styles.page}
+        keyboardShouldPersistTaps="handled"
+        bounces={false}
+        refreshControl={
+          onRecharger && <RefreshControl refreshing={recharge} onRefresh={onRecharger} colors={[couleurs.bissap]} />
+        }
+      >
         <View style={[styles.bandeau, { paddingTop: marges.top + espaces.s }]}>
           <Pressable
             accessibilityRole="button"

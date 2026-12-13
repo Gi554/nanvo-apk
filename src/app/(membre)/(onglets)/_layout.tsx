@@ -37,6 +37,13 @@ export default function Onglets() {
         }}
       />
       <Tabs.Screen
+        name="tontines"
+        options={{
+          title: t("onglet.tontines"),
+          tabBarIcon: ({ focused }) => <IconeOnglet nom="tontines" actif={focused} />,
+        }}
+      />
+      <Tabs.Screen
         name="profil"
         options={{
           title: t("onglet.profil"),
