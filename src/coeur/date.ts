@@ -20,6 +20,12 @@ export function ecrireMois(jour: string): string {
   return `${MOIS_ENTIERS[Number(jour.slice(5, 7)) - 1]} ${jour.slice(0, 4)}`;
 }
 
+/** Période d'un tour : « 13 déc. », « semaine du 7 déc. » ou « décembre 2026 ». */
+export function ecrirePeriode(debut: string, frequence: "quotidienne" | "hebdomadaire" | "mensuelle"): string {
+  if (frequence === "mensuelle") return ecrireMois(debut);
+  return frequence === "hebdomadaire" ? `semaine du ${ecrireJour(debut)}` : ecrireJour(debut);
+}
+
 /** « 2026-12-13 », selon le calendrier du téléphone. */
 export function aujourdhui(maintenant = new Date()): string {
   const deux = (n: number) => String(n).padStart(2, "0");

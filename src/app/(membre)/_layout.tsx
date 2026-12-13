@@ -16,6 +16,8 @@ export default function Groupe() {
       <Stack.Screen name="nouvelle-tontine" />
       <Stack.Screen name="rejoindre" />
       <Stack.Screen name="tontine/[id]" />
+      <Stack.Screen name="tontine/ordre/[id]" />
+      <Stack.Screen name="tontine/payer/[id]" />
       <Stack.Screen name="documents" />
       <Stack.Screen name="modifier-profil" />
       <Stack.Screen name="mot-de-passe" />

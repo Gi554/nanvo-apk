@@ -82,6 +82,72 @@ export const creerTontine = ({ nom, part, frequence }: NouvelleTontine) =>
     corps: { nom, montant_cotisation: part, frequence, date_debut: aujourdhui() },
   });
 
+/** Null : l'ordre est tiré au sort par le serveur. */
+export const fixerOrdre = ({ id, ordre }: { id: number; ordre: number[] | null }) =>
+  appeler(`/tontines/${id}/ordre/`, {
+    methode: "POST",
+    schema: schemaTontine,
+    corps: ordre ? { ordre } : { tirage_au_sort: true },
+  });
+
+/** Vrai si chaque membre a son rang. L'arrivée ou le départ d'un membre oblige à refaire l'ordre. */
+export const ordreFixe = ({ membres }: Tontine) =>
+  membres.every((membre) => membre.rang !== null) &&
+  new Set(membres.map((membre) => membre.rang)).size === membres.length &&
+  Math.max(...membres.map((membre) => membre.rang ?? 0)) === membres.length;
+
+export const demarrerTontine = (id: number) =>
+  appeler(`/tontines/${id}/demarrer/`, { methode: "POST", schema: schemaTontine });
+
+/** Un paiement refusé laisse la part « à payer ». */
+const PARTS = { validee: "payee", initiee: "attente", en_attente: "due", echouee: "due" } as const;
+
+const ETATS_TOUR = {
+  en_collecte: "collecte",
+  pret: "versement",
+  en_versement: "versement",
+  verse: "verse",
+  echec: "echec",
+} as const;
+
+const schemaTour = z
+  .object({
+    id: z.number().int(),
+    numero: z.number().int(),
+    beneficiaire: z.object({ id: z.number().int(), full_name: z.string().nullish(), phone: z.string() }),
+    date_echeance: z.iso.date(),
+    statut: z.enum(["en_collecte", "pret", "en_versement", "verse", "echec"]),
+    est_en_cours: z.boolean(),
+    nb_cotisations_attendues: z.number().int(),
+    nb_cotisations_validees: z.number().int(),
+    ma_cotisation: z.enum(["en_attente", "initiee", "validee", "echouee"]).nullable(),
+    versement: z.object({ montant_net: schemaMontant }).nullable(),
+  })
+  .transform((x) => ({
+    id: x.id,
+    numero: x.numero,
+    recoit: {
+      id: x.beneficiaire.id,
+      nom: x.beneficiaire.full_name?.trim() || null,
+      telephone: x.beneficiaire.phone,
+    },
+    debut: x.date_echeance,
+    etat: ETATS_TOUR[x.statut],
+    enCours: x.est_en_cours,
+    attendues: x.nb_cotisations_attendues,
+    payees: x.nb_cotisations_validees,
+    maPart: PARTS[x.ma_cotisation ?? "en_attente"],
+    recu: x.versement?.montant_net ?? null,
+  }));
+
+export type Tour = z.infer<typeof schemaTour>;
+
+export const lireTours = (id: number) => appeler(`/tontines/${id}/tours/`, { schema: z.array(schemaTour) });
+
+/** Le tour que le serveur fera payer : le plus ancien déjà commencé que je n'ai pas réglé. */
+export const tourAPayer = (tours: Tour[], jour = aujourdhui()) =>
+  tours.find((tour) => tour.etat === "collecte" && tour.debut <= jour && tour.maPart !== "payee") ?? null;
+
 export const quitterTontine = (id: number) =>
   appeler(`/tontines/${id}/quitter/`, { methode: "POST", schema: z.unknown() });
 
