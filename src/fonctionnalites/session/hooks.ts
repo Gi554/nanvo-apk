@@ -6,6 +6,7 @@ import { garderJetons, oublierJetons } from "@/coeur/jetons";
 import { requetes } from "@/coeur/requetes";
 
 import * as api from "./api";
+import type { Informations, Profil } from "./api";
 
 /** Numéro en cours de vérification. Gardé en mémoire seulement. */
 type Verification = { telephone: string; parEmail: boolean } | null;
@@ -68,3 +69,27 @@ export const useDeconnecter = () =>
   });
 
 export const useProfil = () => useQuery({ queryKey: ["profil"], queryFn: api.lireProfil });
+
+/** Ce que le membre a vraiment modifié. */
+export function changements(profil: Profil, saisie: Informations): Partial<Informations> {
+  const noms = Object.keys(saisie) as (keyof Informations)[];
+  return Object.fromEntries(noms.filter((nom) => (saisie[nom] || null) !== (profil[nom] || null)).map((nom) => [nom, saisie[nom]]));
+}
+
+export const useModifierProfil = () =>
+  useMutation({
+    mutationFn: api.modifierProfil,
+    onSuccess: (profil) => requetes.setQueryData(["profil"], profil),
+  });
+
+export const useChangerMotDePasse = () => useMutation({ mutationFn: api.changerMotDePasse });
+
+/** Contrairement à la déconnexion simple, il faut la réponse du serveur : sinon les autres téléphones restent ouverts. */
+export const useDeconnecterPartout = () =>
+  useMutation({
+    mutationFn: async () => {
+      await api.deconnecterPartout();
+      await oublierJetons();
+      requetes.clear();
+    },
+  });

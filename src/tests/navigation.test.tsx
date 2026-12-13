@@ -5,6 +5,7 @@ import { Text } from "react-native";
 import Racine from "@/app/_layout";
 import GroupeEntree from "@/app/(entree)/_layout";
 import Groupe, { unstable_settings } from "@/app/(membre)/_layout";
+import Onglets, { unstable_settings as reglagesOnglets } from "@/app/(membre)/(onglets)/_layout";
 import { useJetons } from "@/coeur/jetons";
 
 jest.mock("@/coeur/config", () => ({ SERVEUR: "https://serveur.test" }));
@@ -28,7 +29,11 @@ const routes = {
   "(entree)/index": ecran("bienvenue"),
   "(entree)/connexion": ecran("connexion"),
   "(membre)/_layout": { default: Groupe, unstable_settings },
-  "(membre)/accueil": ecran("accueil"),
+  "(membre)/(onglets)/_layout": { default: Onglets, unstable_settings: reglagesOnglets },
+  "(membre)/(onglets)/accueil": ecran("accueil"),
+  "(membre)/(onglets)/profil": ecran("profil"),
+  "(membre)/modifier-profil": ecran("modifier"),
+  "(membre)/mot-de-passe": ecran("mot de passe"),
   "(membre)/paiement/[id]": ecran("paiement"),
   "(membre)/poser": ecran("poser"),
 };
