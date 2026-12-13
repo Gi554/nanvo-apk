@@ -1,0 +1,24 @@
+import { useMutation, useQuery } from "@tanstack/react-query";
+
+import { requetes } from "@/coeur/requetes";
+
+import * as api from "./api";
+
+const CLE = ["tontines"];
+const LISTE = [...CLE, "liste"];
+const relire = () => requetes.invalidateQueries({ queryKey: CLE });
+
+export const useTontines = () => useQuery({ queryKey: LISTE, queryFn: api.lireTontines });
+
+/** Toujours relue à l'ouverture : d'autres membres ont pu arriver entre-temps. */
+export const useTontine = (id: number) =>
+  useQuery({ queryKey: [...CLE, id], queryFn: () => api.lireTontine(id), staleTime: 0 });
+
+// Même sans réponse, le serveur a pu agir : on relit dans tous les cas.
+export const useCreerTontine = () => useMutation({ mutationFn: api.creerTontine, onSettled: relire });
+export const useRejoindreTontine = () => useMutation({ mutationFn: api.rejoindreTontine, onSettled: relire });
+export const useFermerTontine = () => useMutation({ mutationFn: api.fermerTontine, onSettled: relire });
+
+// Une tontine quittée ne s'ouvre plus : seule la liste est relue.
+export const useQuitterTontine = () =>
+  useMutation({ mutationFn: api.quitterTontine, onSettled: () => requetes.invalidateQueries({ queryKey: LISTE }) });

@@ -4,7 +4,7 @@ import { appeler } from "@/coeur/client";
 import { schemaMontant } from "@/coeur/montant";
 
 /** Le serveur range l'épargne personnelle dans une tontine dont le nom commence ainsi. */
-const PREFIXE_EPARGNE = "[sys:pension]";
+export const PREFIXE_EPARGNE = "[sys:pension]";
 
 // Le solde affiché est ce que le membre peut retirer. Les intérêts estimés n'y
 // sont pas : ils ne sont pas garantis.
