@@ -1,0 +1,106 @@
+import { router } from "expo-router";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
+import Svg, { Path } from "react-native-svg";
+
+import { ecrireDate, ecrireMois } from "@/coeur/date";
+import { messageErreur } from "@/coeur/erreurs";
+import { ecrireTelephone } from "@/coeur/telephone";
+import { t } from "@/coeur/textes";
+import { useDeconnecter, useProfil } from "@/fonctionnalites/session/hooks";
+import { Bouton } from "@/ui/Bouton";
+import { EcranOnglet } from "@/ui/EcranOnglet";
+import { Ligne } from "@/ui/Ligne";
+import { Message } from "@/ui/Message";
+import { Texte } from "@/ui/Texte";
+import { couleurs, espaces } from "@/ui/theme";
+
+const initiales = (nom: string) =>
+  nom
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((mot) => mot.charAt(0).toUpperCase())
+    .join("");
+
+export default function Profil() {
+  const profil = useProfil();
+  const deconnecter = useDeconnecter();
+  const membre = profil.data;
+  const nom = membre?.full_name?.trim();
+
+  return (
+    <EcranOnglet
+      recharge={profil.isRefetching}
+      onRecharger={() => void profil.refetch()}
+      haut={
+        <View style={styles.identite}>
+          {nom && (
+            <View style={styles.arche} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <Svg width={72} height={72} viewBox="0 0 72 72" style={StyleSheet.absoluteFill}>
+                <Path d="M0 72V36A36 36 0 0 1 72 36V72Z" fill={couleurs.dragee} />
+              </Svg>
+              <Texte genre="titre" style={styles.initiales} allowFontScaling={false}>
+                {initiales(nom)}
+              </Texte>
+            </View>
+          )}
+          <Texte genre="titre" couleur="coton" style={styles.nom} maxFontSizeMultiplier={1.1}>
+            {nom || t("onglet.profil")}
+          </Texte>
+        </View>
+      }
+    >
+      {profil.isPending && (
+        <ActivityIndicator accessibilityLabel={t("accueil.chargement")} color={couleurs.bissap} size="large" />
+      )}
+      {profil.isError && (
+        <>
+          <Message genre="erreur" texte={messageErreur(profil.error)} />
+          <Bouton
+            genre="lien"
+            titre={t("commun.reessayer")}
+            onPress={() => void profil.refetch()}
+            enCours={profil.isFetching}
+          />
+        </>
+      )}
+      {membre && (
+        <>
+          <View>
+            <Ligne nom={t("profil.numero")} valeur={ecrireTelephone(membre.phone)} />
+            <Ligne
+              nom={t("profil.reseau")}
+              valeur={membre.reseau_mobile_money ? t(`reseau.${membre.reseau_mobile_money}`) : t("profil.manque")}
+            />
+            <Texte style={styles.aide}>{t("profil.numero.aide")}</Texte>
+            <Ligne nom={t("profil.email")} valeur={membre.email || t("profil.manque")} />
+            <Ligne nom={t("profil.activite")} valeur={membre.profession || t("profil.manque")} />
+            <Ligne
+              nom={t("profil.naissance")}
+              valeur={membre.date_naissance ? ecrireDate(membre.date_naissance) : t("profil.manque")}
+            />
+            <Ligne nom={t("profil.depuis")} valeur={ecrireMois(membre.created_at)} />
+          </View>
+          <Bouton titre={t("profil.modifier")} onPress={() => router.push("/modifier-profil")} />
+          <Bouton genre="lien" titre={t("profil.motDePasse")} onPress={() => router.push("/mot-de-passe")} />
+        </>
+      )}
+      <View style={styles.bas}>
+        <Bouton
+          genre="lien"
+          titre={t("profil.deconnexion")}
+          onPress={() => deconnecter.mutate()}
+          enCours={deconnecter.isPending}
+        />
+      </View>
+    </EcranOnglet>
+  );
+}
+
+const styles = StyleSheet.create({
+  identite: { flexDirection: "row", alignItems: "center", gap: espaces.m },
+  arche: { width: 72, height: 72, alignItems: "center", justifyContent: "center", paddingTop: espaces.s },
+  initiales: { fontSize: 24, lineHeight: 30 },
+  nom: { flex: 1, minWidth: 0, fontSize: 24, lineHeight: 30 },
+  aide: { fontSize: 16, lineHeight: 22, paddingVertical: espaces.m },
+  bas: { flexGrow: 1, justifyContent: "flex-end" },
+});

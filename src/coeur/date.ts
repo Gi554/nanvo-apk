@@ -1,7 +1,38 @@
+const MOIS_ENTIERS = [
+  "janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre",
+];
 const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
 
 /** « 2026-12-13 » devient « 13 déc. ». Sans objet Date, pour ne pas changer de jour avec le fuseau du téléphone. */
 export function ecrireJour(jour: string): string {
   const [, mois, numero] = jour.split("-").map(Number);
   return `${numero} ${MOIS[(mois ?? 1) - 1]}`;
+}
+
+/** « 1990-03-05 » devient « 5 mars 1990 ». */
+export function ecrireDate(jour: string): string {
+  const numero = Number(jour.slice(8, 10));
+  return `${numero === 1 ? "1er" : numero} ${ecrireMois(jour)}`;
+}
+
+/** « 2026-12-13T10:00:00+01:00 » devient « décembre 2026 ». */
+export function ecrireMois(jour: string): string {
+  return `${MOIS_ENTIERS[Number(jour.slice(5, 7)) - 1]} ${jour.slice(0, 4)}`;
+}
+
+/** Ajoute les barres pendant la saisie : « 0503 » devient « 05/03 ». */
+export function mettreEnDate(saisie: string): string {
+  const chiffres = saisie.replace(/\D/g, "").slice(0, 8);
+  return [chiffres.slice(0, 2), chiffres.slice(2, 4), chiffres.slice(4)].filter(Boolean).join("/");
+}
+
+/** « 05/03/1990 » devient « 1990-03-05 ». Null si la date n'existe pas ou n'est pas passée. */
+export function lireNaissance(saisie: string, maintenant = new Date()): string | null {
+  const [, jour, mois, annee] = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(saisie) ?? [];
+  if (!jour || !mois || !annee || Number(annee) < 1900) return null;
+  const date = `${annee}-${mois}-${jour}`;
+  const lue = new Date(`${date}T00:00:00Z`);
+  // Le 31 février passe au mois suivant ou devient illisible, selon le téléphone.
+  if (Number.isNaN(lue.getTime()) || lue.toISOString().slice(0, 10) !== date) return null;
+  return date < maintenant.toISOString().slice(0, 10) ? date : null;
 }

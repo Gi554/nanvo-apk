@@ -10,7 +10,12 @@ const schemaProfil = z.object({
   phone: z.string(),
   full_name: z.string().nullable(),
   reseau_mobile_money: z.enum(["mtn", "moov", "celtiis"]).nullable().catch(null),
+  email: z.string().nullable(),
+  profession: z.string().nullable(),
+  date_naissance: z.iso.date().nullable(),
+  created_at: z.iso.datetime({ offset: true }),
 });
+export type Profil = z.infer<typeof schemaProfil>;
 
 export type Inscription = { nom: string; telephone: string; email: string | null; motDePasse: string };
 
@@ -54,3 +59,19 @@ export const deconnecter = () =>
   });
 
 export const lireProfil = () => appeler("/profil/", { schema: schemaProfil });
+
+/** Le numéro n'en fait pas partie : l'argent du membre y est envoyé, il ne se change pas ici. */
+export type Informations = Pick<Profil, "full_name" | "email" | "profession" | "date_naissance" | "reseau_mobile_money">;
+
+/** N'envoie que ce qui a été modifié. */
+export const modifierProfil = (changements: Partial<Informations>) =>
+  appeler("/profil/", { methode: "PATCH", schema: schemaProfil, corps: changements });
+
+export const changerMotDePasse = ({ actuel, nouveau }: { actuel: string; nouveau: string }) =>
+  appeler("/auth/password/change/", {
+    methode: "POST",
+    schema: z.unknown(),
+    corps: { current_password: actuel, new_password: nouveau },
+  });
+
+export const deconnecterPartout = () => appeler("/auth/logout/all/", { methode: "POST", schema: z.unknown() });
