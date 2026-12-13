@@ -28,5 +28,17 @@ it.each(["", "abc", null])("refuse un montant illisible (%s)", async (valeur) =>
 it("lit une attestation et sa validité", async () => {
   const id = "3f2b8c1a-5d4e-4f6a-9b7c-8d9e0f1a2b3c";
   repondre([{ id, montant_garanti: "12731.42", statut: "revoquee", code_verification: "x", created_at: "2026-12-13T10:00:00+01:00" }]);
-  expect(await lireAttestations()).toEqual([{ id, montant: 12731, valable: false, jour: "2026-12-13" }]);
+  expect(await lireAttestations()).toEqual([{ id, montant: 12731, coffre: null, ancienne: false, valable: false, jour: "2026-12-13" }]);
+});
+
+it("lit la part au coffre-fort, et reconnaît un ancien document", async () => {
+  const base = { id: "3f2b8c1a-5d4e-4f6a-9b7c-8d9e0f1a2b3c", montant_garanti: "9000.00", statut: "valide", created_at: "2026-12-14T10:00:00+01:00" };
+  repondre([
+    { ...base, montant_coffre: "4000.00", coffre_jusquau: "2027-06-13" },
+    { ...base, montant_coffre: "0.00", coffre_jusquau: null },
+    { ...base, montant_coffre: null, coffre_jusquau: null },
+  ]);
+  expect((await lireAttestations()).map((x) => [x.coffre, x.ancienne])).toEqual([
+    [{ montant: 4000, jusquau: "2027-06-13" }, false], [null, false], [null, true],
+  ]);
 });
