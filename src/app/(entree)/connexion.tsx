@@ -34,7 +34,7 @@ export default function Connexion() {
   }
 
   return (
-    <EcranFormulaire titre={t("connexion.titre")}>
+    <EcranFormulaire titre={t("connexion.titre")} personnage="afi-sourire">
       {expiree && !connecter.isError && <Message genre="info" texte={t("connexion.expiree")} />}
       <Champ
         titre={t("champ.telephone")}
