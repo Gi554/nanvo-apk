@@ -22,6 +22,13 @@ function Document({ attestation }: { attestation: Attestation }) {
         <Texte>
           {t("attestations.du")} {ecrireDate(attestation.jour)}
         </Texte>
+        {attestation.coffre && (
+          <Texte>
+            {t("attestations.dont")} {ecrireMontant(attestation.coffre.montant)} {t("attestations.coffre")}{" "}
+            {ecrireDate(attestation.coffre.jusquau)}
+          </Texte>
+        )}
+        {attestation.valable && attestation.ancienne && <Texte>{t("attestations.ancienne")}</Texte>}
         {!attestation.valable && <Texte>{t("attestations.revoquee")}</Texte>}
       </View>
       {partager.isError && (
@@ -30,7 +37,7 @@ function Document({ attestation }: { attestation: Attestation }) {
           texte={partager.error instanceof ErreurApi ? messageErreur(partager.error) : t("attestations.illisible")}
         />
       )}
-      {attestation.valable && (
+      {attestation.valable && !attestation.ancienne && (
         <Bouton
           genre="lien"
           titre={t("attestations.ouvrir")}

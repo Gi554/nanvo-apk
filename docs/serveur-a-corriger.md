@@ -16,9 +16,7 @@ Constaté en lisant le code de `nanvo_backend` (`main`, commit 9b4876d) le 13 d�
 Un téléphone déverrouillé suffit. L'argent part sur le numéro du compte, ce qui limite le risque sans le supprimer.
 À faire : exiger le mot de passe ou un code personnel au moment du retrait.
 
-**4. L'attestation dit que l'épargne est « bloquée ».**
-Le membre peut la retirer juste après.
-À faire : corriger le texte, ou bloquer réellement le montant.
+**4. L'attestation dit que l'épargne est « bloquée ».** Voir le point 20.
 
 ## Avant les premiers utilisateurs
 
@@ -88,6 +86,9 @@ L'envoi échoue alors après la validation par l'équipe. L'appli demande le ré
 
 ## Ajouté en faisant l'attestation
 
-**20. L'attestation affirme une chose fausse. À corriger avant de la montrer à une microfinance.**
-Le PDF dit que le montant est « épargné et bloqué » et qu'il peut servir de « garantie pour une demande de crédit ». Or rien n'est bloqué : le membre peut tout retirer le lendemain. De plus, le « montant garanti » ajoute des intérêts estimés, qui ne sont ni versés ni retirables.
-À faire, au choix : écrire que le document montre seulement l'épargne à une date, avec le solde sans intérêts ; ou bloquer vraiment la somme tant que l'attestation est valable. La page de vérification du QR code doit dire la même chose.
+**20. L'attestation affirmait une chose fausse. Corrigé dans nanvo_backend (branche `fix/preuve-epargne`), à mettre en ligne.**
+Elle montre maintenant l'épargne sans intérêts, et à part l'argent fermé au coffre-fort. Les anciennes attestations sont signalées à la vérification.
+
+**21. Le QR code de l'attestation ne mène à aucune page.**
+Il contient un code, pas une adresse. Une microfinance qui le scanne avec son téléphone voit une suite de caractères.
+À faire : une page publique de vérification, et son adresse dans le QR code.

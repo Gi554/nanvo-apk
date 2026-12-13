@@ -30,12 +30,18 @@ const schemaAttestation = z
   .object({
     id: z.uuid(),
     montant_garanti: schemaMontantEstime,
+    montant_coffre: schemaMontantEstime.nullish(),
+    coffre_jusquau: z.string().nullish(),
     statut: z.enum(["valide", "revoquee"]),
     created_at: z.string(),
   })
   .transform((x) => ({
     id: x.id,
     montant: x.montant_garanti,
+    /** Part fermée au coffre-fort à cette date. */
+    coffre: x.montant_coffre && x.coffre_jusquau ? { montant: x.montant_coffre, jusquau: x.coffre_jusquau } : null,
+    /** Faite quand le document disait, à tort, que l'argent était bloqué. Un vieux serveur n'envoie pas le champ. */
+    ancienne: x.montant_coffre === null,
     valable: x.statut === "valide",
     jour: x.created_at.slice(0, 10),
   }));
