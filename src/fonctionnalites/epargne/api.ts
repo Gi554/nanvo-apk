@@ -40,5 +40,5 @@ function etatPiece(statut: "en_attente" | "initiee" | "validee" | "echouee", aTr
 
 export const lireEpargne = () => appeler("/epargne/capital/", { schema: schemaEpargne });
 
-export const lirePieces = async () =>
-  (await appeler("/mes-cotisations/?page_size=5", { schema: z.object({ results: z.array(schemaPiece) }) })).results;
+export const lirePieces = async (nombre = 5) =>
+  (await appeler(`/mes-cotisations/?page_size=${nombre}`, { schema: z.object({ results: z.array(schemaPiece) }) })).results;
