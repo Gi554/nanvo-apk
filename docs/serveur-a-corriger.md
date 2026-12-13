@@ -56,4 +56,5 @@ Utile en test. À vérifier : désactivé en production.
 À faire : refuser `phone` dans `PATCH /profil/`, et créer un changement de numéro avec mot de passe et code envoyé au nouveau numéro.
 
 **13. Changer de mot de passe laisse les autres téléphones connectés.**
-À faire : fermer les autres sessions dans `password_change`.
+À faire : fermer les autres sessions dans `password_change`.  
+Même chose quand le mot de passe est oublié, dans `password_reset_confirm`.
