@@ -9,10 +9,17 @@ import Onglets, { unstable_settings as reglagesOnglets } from "@/app/(membre)/(o
 import { demanderEmpreinte } from "@/coeur/empreinte";
 import { useJetons } from "@/coeur/jetons";
 import { useVerrou } from "@/coeur/verrou";
+import { useOuverture } from "@/ui/Ouverture";
 
 jest.mock("@/coeur/config", () => ({ SERVEUR: "https://serveur.test" }));
 jest.mock("@/coeur/empreinte", () => ({ demanderEmpreinte: jest.fn() }));
 jest.mock("expo-font", () => ({ useFonts: () => [true, null] }));
+
+jest.mock("react-native-reanimated", () => ({
+  ...jest.requireActual("react-native-reanimated"),
+  __esModule: true,
+  useReducedMotion: () => false,
+}));
 
 const mockCoffre = new Map<string, string>();
 jest.mock("expo-secure-store", () => ({
@@ -64,6 +71,8 @@ beforeEach(() => {
   mockCoffre.clear();
   jest.mocked(demanderEmpreinte).mockResolvedValue("oui");
   useVerrou.setState({ etat: "verrouille" });
+  useOuverture.setState({ levee: true });
+  jest.mocked(demanderEmpreinte).mockClear();
   useJetons.setState({ etat: "chargement", jetons: null, expiree: false });
 });
 
@@ -94,4 +103,14 @@ it("cache les écrans d'une session retrouvée tant que l'empreinte manque", asy
   await fireEvent.press(app.getByRole("button", { name: "Ouvrir Nanvo" }));
   await waitFor(() => expect(app.queryByRole("button", { name: "Ouvrir Nanvo" })).toBeNull());
   expect(app.getPathname()).toBe("/accueil");
+});
+
+it("attend la fin de l'ouverture pour demander l'empreinte, et un toucher la passe", async () => {
+  useOuverture.setState({ levee: false });
+  mockCoffre.set("nanvo.jetons", JSON.stringify(jetons));
+  const app = await ouvrir("/");
+  expect(demanderEmpreinte).not.toHaveBeenCalled();
+  await fireEvent.press(app.getByLabelText("Passer l’ouverture"));
+  await waitFor(() => expect(demanderEmpreinte).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(app.getPathname()).toBe("/accueil"));
 });

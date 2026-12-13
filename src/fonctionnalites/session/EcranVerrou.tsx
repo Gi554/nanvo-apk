@@ -52,10 +52,10 @@ export function EcranVerrou({ verrouille }: { verrouille: boolean }) {
   const marges = useSafeAreaInsets();
   return (
     <View
-      accessibilityViewIsModal
+      accessibilityViewIsModal={verrouille}
       style={[styles.fond, { paddingTop: marges.top + espaces.xl, paddingBottom: marges.bottom + espaces.l }]}
     >
-      <LogoAnime largeur={Math.min(width * 0.5, 220)} />
+      <LogoAnime largeur={Math.min(width * 0.5, 220)} pose />
       {verrouille && <Demande />}
     </View>
   );
