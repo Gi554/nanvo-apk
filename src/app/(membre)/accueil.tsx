@@ -1,51 +1,102 @@
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { messageErreur } from "@/coeur/erreurs";
 import { t } from "@/coeur/textes";
+import { useEpargne, usePieces } from "@/fonctionnalites/epargne/hooks";
+import { LignePiece } from "@/fonctionnalites/epargne/LignePiece";
 import { useDeconnecter, useProfil } from "@/fonctionnalites/session/hooks";
 import { Bouton } from "@/ui/Bouton";
+import { GrandMontant } from "@/ui/GrandMontant";
 import { Message } from "@/ui/Message";
 import { Texte } from "@/ui/Texte";
-import { couleurs, espaces } from "@/ui/theme";
+import { couleurs, espaces, tailles } from "@/ui/theme";
 
-/** Provisoire : prouve que la session marche. Le vrai accueil arrive à l'étape suivante. */
 export default function Accueil() {
   const marges = useSafeAreaInsets();
   const profil = useProfil();
+  const epargne = useEpargne();
+  const pieces = usePieces();
   const deconnecter = useDeconnecter();
+
   const prenom = profil.data?.full_name?.trim().split(/\s+/)[0];
+  const erreur = epargne.error ?? pieces.error;
+  const recharge = epargne.isRefetching || pieces.isRefetching;
+  const recharger = () => {
+    void epargne.refetch();
+    void pieces.refetch();
+    if (profil.isError) void profil.refetch();
+  };
 
   return (
-    <View style={[styles.page, { paddingTop: marges.top + espaces.xl, paddingBottom: marges.bottom + espaces.l }]}>
-      <View style={styles.haut}>
-        {profil.isPending && <ActivityIndicator accessibilityLabel={t("accueil.chargement")} color={couleurs.coton} />}
-        {profil.isError && (
-          <>
-            <Message genre="erreur" texte={messageErreur(profil.error)} />
-            <Bouton titre={t("commun.reessayer")} onPress={() => void profil.refetch()} enCours={profil.isFetching} />
-          </>
-        )}
-        {profil.isSuccess && (
-          <>
-            <Texte genre="titre" couleur="coton">
-              {prenom ? `${t("accueil.bonjour")} ${prenom}` : t("accueil.bonjour")}
-            </Texte>
-            <Texte couleur="coton">{t("accueil.texte")}</Texte>
-          </>
-        )}
+    <ScrollView
+      style={styles.fond}
+      contentContainerStyle={styles.page}
+      refreshControl={<RefreshControl refreshing={recharge} onRefresh={recharger} colors={[couleurs.bissap]} />}
+    >
+      <View style={[styles.haut, { paddingTop: marges.top + espaces.l }]}>
+        <Texte genre="sousTitre" couleur="coton">
+          {prenom ? `${t("accueil.bonjour")} ${prenom}` : t("accueil.bonjour")}
+        </Texte>
+        <View>
+          <Texte couleur="coton">{t("accueil.epargne")}</Texte>
+          {epargne.data ? (
+            <GrandMontant montant={epargne.data.solde} couleur="coton" />
+          ) : (
+            <View style={styles.attente}>
+              {epargne.isPending && (
+                <ActivityIndicator accessibilityLabel={t("accueil.chargement")} color={couleurs.coton} size="large" />
+              )}
+            </View>
+          )}
+        </View>
       </View>
-      <Bouton
-        genre="discret"
-        titre={t("accueil.deconnexion")}
-        onPress={() => deconnecter.mutate()}
-        enCours={deconnecter.isPending}
-      />
-    </View>
+
+      <View style={[styles.panneau, { paddingBottom: marges.bottom + espaces.l }]}>
+        {erreur && (
+          <>
+            {/* Des chiffres déjà reçus restent affichés, mais on dit qu'ils peuvent être dépassés. */}
+            <Message genre="erreur" texte={epargne.data ? t("accueil.ancien") : messageErreur(erreur)} />
+            <Bouton titre={t("commun.reessayer")} onPress={recharger} enCours={recharge} />
+          </>
+        )}
+        {pieces.data && (
+          <View>
+            <Texte genre="fort" accessibilityRole="header">
+              {t("accueil.pieces")}
+            </Texte>
+            {pieces.data.length === 0 && <Texte style={styles.vide}>{t("accueil.vide")}</Texte>}
+            {pieces.data.map((piece) => (
+              <LignePiece key={piece.id} piece={piece} />
+            ))}
+          </View>
+        )}
+        <View style={styles.bas}>
+          <Bouton
+            genre="lien"
+            titre={t("accueil.deconnexion")}
+            onPress={() => deconnecter.mutate()}
+            enCours={deconnecter.isPending}
+          />
+        </View>
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: couleurs.bissap, paddingHorizontal: espaces.l, justifyContent: "space-between" },
-  haut: { gap: espaces.m },
+  fond: { backgroundColor: couleurs.bissap },
+  page: { flexGrow: 1 },
+  haut: { paddingHorizontal: espaces.l, paddingBottom: espaces.xl, gap: espaces.l },
+  attente: { height: tailles.montant * 1.25, alignItems: "flex-start", justifyContent: "center" },
+  panneau: {
+    flexGrow: 1,
+    backgroundColor: couleurs.coton,
+    borderTopRightRadius: 72,
+    padding: espaces.l,
+    paddingTop: espaces.xl,
+    gap: espaces.l,
+  },
+  vide: { paddingVertical: espaces.m },
+  bas: { flexGrow: 1, justifyContent: "flex-end" },
 });
