@@ -15,7 +15,10 @@
         "backgroundColor": "#A80F4E",
         "foregroundImage": "./assets/icone-avant.png",
         "monochromeImage": "./assets/icone-mono.png"
-      }
+      },
+      "blockedPermissions": [
+        "android.permission.READ_MEDIA_IMAGES"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -36,6 +39,14 @@
         "expo-secure-store",
         {
           "configureAndroidBackup": true
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Nanvo utilise l’appareil photo pour photographier votre pièce d’identité.",
+          "photosPermission": "Nanvo ouvre vos photos pour choisir celle de votre pièce d’identité.",
+          "microphonePermission": false
         }
       ]
     ],
