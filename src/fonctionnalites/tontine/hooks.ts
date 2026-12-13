@@ -22,3 +22,9 @@ export const useFermerTontine = () => useMutation({ mutationFn: api.fermerTontin
 // Une tontine quittée ne s'ouvre plus : seule la liste est relue.
 export const useQuitterTontine = () =>
   useMutation({ mutationFn: api.quitterTontine, onSettled: () => requetes.invalidateQueries({ queryKey: LISTE }) });
+
+export const useFixerOrdre = () => useMutation({ mutationFn: api.fixerOrdre, onSettled: relire });
+export const useDemarrerTontine = () => useMutation({ mutationFn: api.demarrerTontine, onSettled: relire });
+
+export const useTours = (id: number) =>
+  useQuery({ queryKey: [...CLE, id, "tours"], queryFn: () => api.lireTours(id), staleTime: 0 });

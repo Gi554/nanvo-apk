@@ -31,7 +31,9 @@ it.each([
   ["en_attente", false, "due"],
 ])("statut %s, transaction %s : %s", async (statut, a_transaction, etat) => {
   repondre({ results: [{ ...cotisation, statut, a_transaction }] });
-  expect((await lirePieces())[0]).toEqual({ id: 7, montant: 500, jour: "2026-12-13", tontine: "Marché Dantokpa", etat });
+  expect((await lirePieces())[0]).toEqual({
+    id: 7, montant: 500, jour: "2026-12-13", numeroTontine: 1, tontine: "Marché Dantokpa", etat,
+  });
 });
 
 it("reconnaît l'épargne personnelle", async () => {

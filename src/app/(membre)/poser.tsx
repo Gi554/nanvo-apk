@@ -27,7 +27,7 @@ const OPTIONS_RESEAU = RESEAUX.map((valeur) => ({ valeur, texte: t(`reseau.${val
 export default function Poser() {
   const profil = useProfil();
   const pieces = usePieces();
-  const { poser, enCours, erreur } = usePoserPiece();
+  const { payer, enCours, erreur } = usePoserPiece();
   const [montant, setMontant] = useState<Montant | null>(null);
   const [autre, setAutre] = useState("");
   const [reseauChoisi, setReseau] = useState<Reseau | null>(null);
@@ -79,7 +79,7 @@ export default function Poser() {
           titre={`${t("poser.bouton")} ${ecrireMontant(montant)}`}
           enCours={enCours}
           onPress={() =>
-            poser(
+            payer(
               { montant, reseau },
               { onSuccess: (id) => router.replace({ pathname: "/paiement/[id]", params: { id } }) },
             )

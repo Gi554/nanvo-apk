@@ -3,7 +3,7 @@ import { z } from "zod";
 import { appeler } from "@/coeur/client";
 import { ErreurApi } from "@/coeur/erreurs";
 import { schemaMontant, type Montant } from "@/coeur/montant";
-import { lirePieces } from "@/fonctionnalites/epargne/api";
+import { lirePieces, PREFIXE_EPARGNE, type Piece } from "@/fonctionnalites/epargne/api";
 
 export const RESEAUX = ["mtn", "moov", "celtiis"] as const;
 export type Reseau = (typeof RESEAUX)[number];
@@ -18,13 +18,21 @@ const RECHERCHES = 5;
 const schemaSuivi = z
   .object({
     id: z.number().int(),
+    tontine: z.number().int(),
+    tontine_nom: z.string(),
     montant: schemaMontant,
     statut: z.enum(["en_attente", "initiee", "validee", "echouee"]),
     transaction: z
       .object({ statut: z.enum(["pending", "approved", "transferred", "declined", "refunded"]) })
       .nullable(),
   })
-  .transform(({ id, montant, statut, transaction }) => ({ id, montant, etat: etatPaiement(statut, transaction?.statut) }));
+  .transform((c) => ({
+    id: c.id,
+    montant: c.montant,
+    /** Numéro de la tontine, ou null pour l'épargne personnelle. */
+    tontine: c.tontine_nom.startsWith(PREFIXE_EPARGNE) ? null : c.tontine,
+    etat: etatPaiement(c.statut, c.transaction?.statut),
+  }));
 
 export type EtatPaiement = "attente" | "reussi" | "echoue";
 
@@ -44,27 +52,29 @@ export class PaiementIncertain extends Error {
 
 const patienter = (duree: number) => new Promise((suite) => setTimeout(suite, duree));
 
-type Demande = { montant: Montant; reseau: Reseau };
+type Envoi = {
+  chemin: string;
+  corps: Record<string, unknown>;
+  /** Nombre de cotisations à relire pour retrouver un paiement dont la réponse s'est perdue. */
+  lues: number;
+  /** Cotisations d'avant l'envoi, qui ne peuvent pas être celle qu'on cherche. */
+  ancienne: (piece: Piece) => boolean;
+  /** Cotisations qui peuvent venir de cet envoi. */
+  possible: (piece: Piece) => boolean;
+};
 
 /**
  * Envoie une seule demande de paiement et renvoie le numéro de la cotisation.
  *
- * Le serveur crée un paiement à chaque envoi. Si la réponse se perd, on ne
- * renvoie donc rien : on cherche dans les cotisations celle qui n'existait pas
- * avant l'envoi.
+ * Si la réponse se perd, on ne renvoie rien : on cherche dans les cotisations
+ * celle qui a changé depuis l'envoi.
  */
-export async function poserPiece({ montant, reseau }: Demande): Promise<number> {
+async function envoyer({ chemin, corps, lues, ancienne, possible }: Envoi): Promise<number> {
   // Si cette lecture échoue, rien n'est parti : l'erreur remonte telle quelle.
-  const connues = new Set((await lirePieces(20)).map((piece) => piece.id));
+  const connues = new Set((await lirePieces(lues)).filter(ancienne).map((piece) => piece.id));
 
   try {
-    const { id } = await appeler("/epargne/cotiser/", {
-      methode: "POST",
-      corps: { montant, reseau },
-      schema: schemaSuivi,
-      delai: DELAI_PAIEMENT,
-    });
-    return id;
+    return (await appeler(chemin, { methode: "POST", corps, schema: schemaSuivi, delai: DELAI_PAIEMENT })).id;
   } catch (erreur) {
     const perdue =
       erreur instanceof ErreurApi && ["reseau", "serveur", "inattendu"].includes(erreur.genre);
@@ -73,9 +83,35 @@ export async function poserPiece({ montant, reseau }: Demande): Promise<number> 
 
   for (let essai = 0; essai < RECHERCHES; essai++) {
     await patienter(ATTENTE_RECHERCHE);
-    const pieces = await lirePieces(20).catch(() => []);
-    const trouvee = pieces.find((p) => !connues.has(p.id) && p.tontine === null && p.montant === montant);
+    const pieces = await lirePieces(lues).catch(() => []);
+    const trouvee = pieces.find((piece) => !connues.has(piece.id) && possible(piece));
     if (trouvee) return trouvee.id;
   }
   throw new PaiementIncertain();
 }
+
+/** Le serveur crée une cotisation à chaque envoi : celle qu'on cherche n'existait pas avant. */
+export const poserPiece = ({ montant, reseau }: { montant: Montant; reseau: Reseau }) =>
+  envoyer({
+    chemin: "/epargne/cotiser/",
+    corps: { montant, reseau },
+    lues: 20,
+    ancienne: () => true,
+    possible: (piece) => piece.tontine === null && piece.montant === montant,
+  });
+
+const payeeOuEnCours = ({ etat }: Piece) => etat === "posee" || etat === "attente";
+
+/** La part d'un tour existe parfois déjà, « à payer » : on cherche celle qui vient d'être payée. */
+export const payerPart = ({ tontine, reseau }: { tontine: number; reseau: Reseau }) =>
+  envoyer({
+    chemin: `/tontines/${tontine}/cotiser/`,
+    corps: { reseau },
+    lues: 100,
+    ancienne: payeeOuEnCours,
+    possible: (piece) => piece.numeroTontine === tontine && payeeOuEnCours(piece),
+  });
+
+/** Numéro du paiement en attente pour cette tontine, s'il y en a un. */
+export const lirePaiementEnAttente = async (tontine: number) =>
+  (await lirePieces(100)).find((piece) => piece.numeroTontine === tontine && piece.etat === "attente")?.id ?? null;
