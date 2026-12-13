@@ -13,6 +13,9 @@ export default function Groupe() {
       <Stack.Screen name="(onglets)" />
       <Stack.Screen name="poser" />
       <Stack.Screen name="paiement/[id]" />
+      <Stack.Screen name="nouvelle-tontine" />
+      <Stack.Screen name="rejoindre" />
+      <Stack.Screen name="tontine/[id]" />
       <Stack.Screen name="documents" />
       <Stack.Screen name="modifier-profil" />
       <Stack.Screen name="mot-de-passe" />

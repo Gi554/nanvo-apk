@@ -20,6 +20,12 @@ export function ecrireMois(jour: string): string {
   return `${MOIS_ENTIERS[Number(jour.slice(5, 7)) - 1]} ${jour.slice(0, 4)}`;
 }
 
+/** « 2026-12-13 », selon le calendrier du téléphone. */
+export function aujourdhui(maintenant = new Date()): string {
+  const deux = (n: number) => String(n).padStart(2, "0");
+  return `${maintenant.getFullYear()}-${deux(maintenant.getMonth() + 1)}-${deux(maintenant.getDate())}`;
+}
+
 /** Ajoute les barres pendant la saisie : « 0503 » devient « 05/03 ». */
 export function mettreEnDate(saisie: string): string {
   const chiffres = saisie.replace(/\D/g, "").slice(0, 8);
