@@ -1,0 +1,46 @@
+import { useIsMutating, useMutation, useQuery } from "@tanstack/react-query";
+
+import { demanderEmpreinte } from "@/coeur/empreinte";
+import type { Montant } from "@/coeur/montant";
+import { requetes } from "@/coeur/requetes";
+import { t } from "@/coeur/textes";
+
+import * as api from "./api";
+
+const CLE_ENVOI = ["retrait-envoi"];
+
+// Rangé sous « epargne » : poser une pièce ou retirer change les deux.
+export const useConditions = () =>
+  useQuery({ queryKey: ["epargne", "conditions"], queryFn: api.lireConditions, staleTime: 0 });
+export const useRetraits = () =>
+  useQuery({ queryKey: ["epargne", "retraits"], queryFn: api.lireRetraits, staleTime: 0 });
+
+export const useCalculer = () => useMutation({ mutationFn: api.calculer });
+
+/** Le membre a refusé ou raté l'empreinte : rien n'est parti. */
+export class EmpreinteRefusee extends Error {
+  override name = "EmpreinteRefusee";
+}
+
+const relire = () => requetes.invalidateQueries({ queryKey: ["epargne"] });
+
+export function useDemanderRetrait() {
+  const mutation = useMutation({
+    mutationKey: CLE_ENVOI,
+    mutationFn: async (montant: Montant) => {
+      // L'empreinte est redemandée même si l'appli vient d'être ouverte (règle « Sécurité », point 4).
+      if ((await demanderEmpreinte(t("retirer.empreinte"))) === "non") throw new EmpreinteRefusee();
+      await api.demanderRetrait(montant);
+    },
+    onSettled: relire,
+  });
+  const enCours = useIsMutating({ mutationKey: CLE_ENVOI }) > 0;
+
+  const demander = (...parametres: Parameters<typeof mutation.mutate>) => {
+    // Lu directement dans la file : deux appuis très rapprochés ne passent pas.
+    if (requetes.isMutating({ mutationKey: CLE_ENVOI }) === 0) mutation.mutate(...parametres);
+  };
+  return { demander, enCours, erreur: mutation.error };
+}
+
+export const useAnnulerRetrait = () => useMutation({ mutationFn: api.annulerRetrait, onSettled: relire });
