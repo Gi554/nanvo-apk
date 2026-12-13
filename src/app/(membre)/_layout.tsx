@@ -21,6 +21,8 @@ export default function Groupe() {
       <Stack.Screen name="historique" />
       <Stack.Screen name="retirer" />
       <Stack.Screen name="retraits" />
+      <Stack.Screen name="retraite" />
+      <Stack.Screen name="attestations" />
       <Stack.Screen name="documents" />
       <Stack.Screen name="modifier-profil" />
       <Stack.Screen name="mot-de-passe" />

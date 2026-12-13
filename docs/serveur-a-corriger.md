@@ -85,3 +85,9 @@ Ce paiement n'est rattaché à aucun tour, donc à aucune cagnotte. L'appli ne l
 **19. Le serveur accepte un retrait sans réseau Mobile Money.**
 L'envoi échoue alors après la validation par l'équipe. L'appli demande le réseau avant.
 À faire : refuser la demande tant que `reseau_mobile_money` est vide.
+
+## Ajouté en faisant l'attestation
+
+**20. L'attestation affirme une chose fausse. À corriger avant de la montrer à une microfinance.**
+Le PDF dit que le montant est « épargné et bloqué » et qu'il peut servir de « garantie pour une demande de crédit ». Or rien n'est bloqué : le membre peut tout retirer le lendemain. De plus, le « montant garanti » ajoute des intérêts estimés, qui ne sont ni versés ni retirables.
+À faire, au choix : écrire que le document montre seulement l'épargne à une date, avec le solde sans intérêts ; ou bloquer vraiment la somme tant que l'attestation est valable. La page de vérification du QR code doit dire la même chose.

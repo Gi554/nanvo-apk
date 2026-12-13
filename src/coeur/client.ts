@@ -15,16 +15,25 @@ type Options<S extends z.ZodType> = {
   connecte?: boolean;
   /** Durée d'attente de la réponse, en millisecondes. */
   delai?: number;
+  /** Rend le contenu du fichier tel quel, pour un PDF. */
+  brut?: boolean;
 };
 
-async function envoyer(chemin: string, methode: string, corps?: object, acces?: string, delai = DELAI) {
+async function envoyer(
+  chemin: string,
+  methode: string,
+  corps?: object,
+  acces?: string,
+  delai = DELAI,
+  brut = false,
+): Promise<{ statut: number; ok: boolean; contenu: unknown }> {
   const arret = new AbortController();
   const minuteur = setTimeout(() => arret.abort(), delai);
   try {
     const reponse = await fetch(`${SERVEUR}${chemin}`, {
       method: methode,
       headers: {
-        Accept: "application/json",
+        Accept: brut ? "*/*" : "application/json",
         // Pour une photo, fetch écrit lui-même le type et la limite entre les parties.
         ...(corps && !(corps instanceof FormData) && { "Content-Type": "application/json" }),
         ...(acces && { Authorization: `Bearer ${acces}` }),
@@ -32,6 +41,9 @@ async function envoyer(chemin: string, methode: string, corps?: object, acces?: 
       body: corps instanceof FormData ? corps : corps && JSON.stringify(corps),
       signal: arret.signal,
     });
+    if (brut && reponse.ok) {
+      return { statut: reponse.status, ok: true, contenu: new Uint8Array(await reponse.arrayBuffer()) };
+    }
     const texte = await reponse.text();
     let contenu: unknown = null;
     try {
@@ -79,18 +91,18 @@ function renouveler(): Promise<Jetons> {
  */
 export async function appeler<S extends z.ZodType>(
   chemin: string,
-  { schema, methode = "GET", corps, connecte = true, delai }: Options<S>,
+  { schema, methode = "GET", corps, connecte = true, delai, brut }: Options<S>,
 ): Promise<z.infer<S>> {
   const lireCorps = () => (typeof corps === "function" ? corps() : corps);
   const jetons = connecte ? useJetons.getState().jetons : null;
   if (connecte && !jetons) throw new ErreurApi("session");
 
-  let reponse = await envoyer(chemin, methode, lireCorps(), jetons?.access, delai);
+  let reponse = await envoyer(chemin, methode, lireCorps(), jetons?.access, delai, brut);
   if (reponse.statut === 401 && jetons) {
     // Une autre demande a pu renouveler le jeton pendant celle-ci.
     const actuels = useJetons.getState().jetons;
     const frais = actuels && actuels.access !== jetons.access ? actuels : await renouveler();
-    reponse = await envoyer(chemin, methode, lireCorps(), frais.access, delai);
+    reponse = await envoyer(chemin, methode, lireCorps(), frais.access, delai, brut);
     if (reponse.statut === 401) {
       await oublierJetons({ expiree: true });
       throw new ErreurApi("session", 401);
