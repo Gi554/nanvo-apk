@@ -13,6 +13,7 @@ const schemaEpargne = z.object({ solde_retirable: schemaMontant }).transform((e)
 const schemaPiece = z
   .object({
     id: z.number().int(),
+    tontine: z.number().int(),
     tontine_nom: z.string(),
     montant: schemaMontant,
     date_echeance: z.iso.date(),
@@ -23,6 +24,7 @@ const schemaPiece = z
     id: c.id,
     montant: c.montant,
     jour: c.date_echeance,
+    numeroTontine: c.tontine,
     tontine: c.tontine_nom.startsWith(PREFIXE_EPARGNE) ? null : c.tontine_nom,
     etat: etatPiece(c.statut, c.a_transaction),
   }));

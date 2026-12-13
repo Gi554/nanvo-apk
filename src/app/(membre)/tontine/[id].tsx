@@ -8,6 +8,8 @@ import { useProfil } from "@/fonctionnalites/session/hooks";
 import type { Tontine } from "@/fonctionnalites/tontine/api";
 import { useFermerTontine, useQuitterTontine, useTontine } from "@/fonctionnalites/tontine/hooks";
 import { ListeMembres } from "@/fonctionnalites/tontine/ListeMembres";
+import { Preparation } from "@/fonctionnalites/tontine/Preparation";
+import { Ronde } from "@/fonctionnalites/tontine/Ronde";
 import { Bouton } from "@/ui/Bouton";
 import { Confirmer } from "@/ui/Confirmer";
 import { EcranFormulaire } from "@/ui/EcranFormulaire";
@@ -37,6 +39,7 @@ function Contenu({ tontine }: { tontine: Tontine }) {
       <Texte genre="sousTitre" accessibilityRole="header">
         {tontine.nom}
       </Texte>
+      {!preparation && <Ronde tontine={tontine} moi={moi} />}
       <View>
         <Ligne nom={t("tontine.etat")} valeur={t(`tontine.${tontine.etat}`)} />
         <Ligne nom={t("tontine.part")} valeur={ecrireMontant(tontine.part)} />
@@ -44,8 +47,15 @@ function Contenu({ tontine }: { tontine: Tontine }) {
         {tontine.nombre > 1 && <Ligne nom={t("tontine.cagnotte")} valeur={ecrireMontant(tontine.cagnotte)} />}
         {preparation && <Ligne nom={t("tontine.numero")} valeur={String(tontine.id)} />}
       </View>
-      {preparation && <Bouton titre={t("tontine.inviter")} onPress={() => void inviter(tontine)} />}
-      <ListeMembres membres={tontine.membres} moi={moi} />
+      {preparation && (
+        <Bouton
+          genre={tontine.nombre > 1 ? "lien" : "principal"}
+          titre={t("tontine.inviter")}
+          onPress={() => void inviter(tontine)}
+        />
+      )}
+      {preparation && <ListeMembres membres={tontine.membres} moi={moi} />}
+      {preparation && moi !== undefined && <Preparation tontine={tontine} jOrganise={jOrganise} />}
       {erreur && <Message genre="erreur" texte={messageErreur(erreur)} />}
       {preparation && moi !== undefined && !jOrganise && (
         <Confirmer

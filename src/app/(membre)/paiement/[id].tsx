@@ -15,11 +15,14 @@ import { Texte } from "@/ui/Texte";
 import { couleurs, espaces } from "@/ui/theme";
 
 const versAccueil = () => (router.canGoBack() ? router.back() : router.replace("/accueil"));
+const versTontine = (id: number) => router.dismissTo({ pathname: "/tontine/[id]", params: { id } });
 
 function Suivi({ id }: { id: number }) {
   const marges = useSafeAreaInsets();
   const { data, error, long } = useSuivi(id);
   const etat = data?.etat ?? "attente";
+  const tontine = data?.tontine ?? null;
+  const quoi = tontine === null ? "piece" : "part";
 
   const fond = { attente: "mais", reussi: "bissap", echoue: "dragee" } as const;
   const personnage = {
@@ -28,7 +31,15 @@ function Suivi({ id }: { id: number }) {
     echoue: "senan-inquiet",
   } as const;
   const encre = etat === "reussi" ? "coton" : "nuit";
-  const texte = etat === "attente" && long ? t("paiement.attente.long") : t(`paiement.${etat}.texte`);
+  const titre = etat === "attente" ? t("paiement.attente.titre") : t(`paiement.${etat}.${quoi}`);
+  const texte = {
+    attente: t(long ? "paiement.attente.long" : "paiement.attente.texte"),
+    reussi: t(`paiement.reussi.${quoi}.texte`),
+    echoue: t("paiement.echoue.texte"),
+  }[etat];
+  const sortie = tontine === null
+    ? { titre: t("paiement.accueil"), onPress: versAccueil }
+    : { titre: t("paiement.tontine"), onPress: () => versTontine(tontine) };
 
   return (
     <ScrollView
@@ -51,7 +62,7 @@ function Suivi({ id }: { id: number }) {
         </View>
         <View accessibilityLiveRegion="polite" style={styles.textes}>
           <Texte genre="titre" couleur={encre} style={styles.titre}>
-            {t(`paiement.${etat}.titre`)}
+            {titre}
           </Texte>
           <Texte couleur={encre}>{texte}</Texte>
         </View>
@@ -60,11 +71,15 @@ function Suivi({ id }: { id: number }) {
       </View>
       {etat === "echoue" ? (
         <View style={styles.boutons}>
-          <Bouton titre={t("commun.reessayer")} onPress={() => router.replace("/poser")} />
-          <Bouton genre="lien" titre={t("paiement.accueil")} onPress={versAccueil} />
+          <Bouton titre={t("commun.reessayer")} onPress={() =>
+              tontine === null
+                ? router.replace("/poser")
+                : router.replace({ pathname: "/tontine/payer/[id]", params: { id: tontine } })
+            } />
+          <Bouton genre="lien" {...sortie} />
         </View>
       ) : (
-        <Bouton genre={etat === "reussi" ? "principal" : "lien"} titre={t("paiement.accueil")} onPress={versAccueil} />
+        <Bouton genre={etat === "reussi" ? "principal" : "lien"} {...sortie} />
       )}
     </ScrollView>
   );

@@ -5,26 +5,28 @@ import { requetes } from "@/coeur/requetes";
 
 import * as api from "./api";
 
-const CLE_ENVOI = ["poser-piece"];
+const CLE_ENVOI = ["paiement-envoi"];
+
+const relireComptes = () =>
+  Promise.all(["epargne", "tontines"].map((cle) => requetes.invalidateQueries({ queryKey: [cle] })));
 
 /**
- * Pose une pièce. `enCours` reste vrai si le membre quitte l'écran puis y
- * revient pendant l'envoi : il ne peut pas lancer un deuxième paiement.
+ * Envoie un paiement. `enCours` reste vrai si le membre quitte l'écran puis y
+ * revient pendant l'envoi : il ne peut pas en lancer un deuxième.
  */
-export function usePoserPiece() {
-  const mutation = useMutation({
-    mutationKey: CLE_ENVOI,
-    mutationFn: api.poserPiece,
-    onSettled: () => requetes.invalidateQueries({ queryKey: ["epargne"] }),
-  });
+function useEnvoi<Demande>(envoyer: (demande: Demande) => Promise<number>) {
+  const mutation = useMutation({ mutationKey: CLE_ENVOI, mutationFn: envoyer, onSettled: relireComptes });
   const enCours = useIsMutating({ mutationKey: CLE_ENVOI }) > 0;
 
-  const poser = (...parametres: Parameters<typeof mutation.mutate>) => {
+  const payer = (...parametres: Parameters<typeof mutation.mutate>) => {
     // Lu directement dans la file : deux appuis très rapprochés ne passent pas.
     if (requetes.isMutating({ mutationKey: CLE_ENVOI }) === 0) mutation.mutate(...parametres);
   };
-  return { poser, enCours, erreur: mutation.error };
+  return { payer, enCours, erreur: mutation.error };
 }
+
+export const usePoserPiece = () => useEnvoi(api.poserPiece);
+export const usePayerPart = () => useEnvoi(api.payerPart);
 
 const UNE_MINUTE = 60_000;
 const LONGUE_ATTENTE = 3 * UNE_MINUTE;
@@ -45,7 +47,7 @@ export function useSuivi(id: number) {
 
   const etat = suivi.data?.etat;
   useEffect(() => {
-    if (etat && etat !== "attente") void requetes.invalidateQueries({ queryKey: ["epargne"] });
+    if (etat && etat !== "attente") void relireComptes();
   }, [etat]);
 
   useEffect(() => {
@@ -55,3 +57,11 @@ export function useSuivi(id: number) {
 
   return { ...suivi, long };
 }
+
+export const usePaiementEnAttente = (tontine: number, actif: boolean) =>
+  useQuery({
+    queryKey: ["epargne", "attente", tontine],
+    queryFn: () => api.lirePaiementEnAttente(tontine),
+    enabled: actif,
+    staleTime: 0,
+  });

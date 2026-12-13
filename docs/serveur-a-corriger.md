@@ -67,3 +67,11 @@ quand le mot de passe est oublié, dans `password_reset_confirm`.
 
 **15. L'organisateur ne peut pas retirer un membre avant le démarrage.**
 À faire : une adresse pour exclure un membre tant que la tontine n'a pas démarré.
+
+**16. La commission sur les cagnottes n'est annoncée nulle part avant le versement.**
+Elle est à 0 aujourd'hui (`NANVO_COMMISSION_POURCENTAGE`). Si elle change, les membres verraient « cagnotte 15 000 FCFA » et recevraient moins.
+À faire : la donner dans `GET /tontines/<id>/`, et la figer au démarrage de la tontine.
+
+**17. `POST /tontines/<id>/cotiser/` accepte un paiement avant le démarrage.**
+Ce paiement n'est rattaché à aucun tour, donc à aucune cagnotte. L'appli ne le propose pas.
+À faire : refuser tant que la tontine n'a pas démarré.

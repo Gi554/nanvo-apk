@@ -2,15 +2,15 @@ import { appeler } from "@/coeur/client";
 import { ErreurApi } from "@/coeur/erreurs";
 import { lireMontant } from "@/coeur/montant";
 
-import { lireSuivi, PaiementIncertain, poserPiece } from "./api";
+import { lireSuivi, PaiementIncertain, payerPart, poserPiece } from "./api";
 
 jest.mock("@/coeur/client", () => ({ appeler: jest.fn() }));
 
 const ligne = (id: number, montant = "500.00", nom = "[sys:pension] 1") => ({
-  id, tontine_nom: nom, montant, date_echeance: "2026-12-13", statut: "initiee", a_transaction: true,
+  id, tontine: nom.startsWith("[sys") ? 1 : 7, tontine_nom: nom, montant, date_echeance: "2026-12-13", statut: "initiee", a_transaction: true,
 });
 const reponse = (id: number, statut = "initiee", transaction: string | null = "pending") => ({
-  id, montant: "500.00", statut, transaction: transaction && { statut: transaction },
+  id, tontine: 1, tontine_nom: "[sys:pension] 1", montant: "500.00", statut, transaction: transaction && { statut: transaction },
 });
 
 let envois: number;
@@ -19,7 +19,7 @@ function serveur(listes: unknown[][], payer: () => unknown) {
   envois = 0;
   let lecture = 0;
   jest.mocked(appeler).mockImplementation(async (chemin, { schema }) => {
-    if (chemin === "/epargne/cotiser/") {
+    if (chemin.endsWith("/cotiser/")) {
       envois++;
       return schema.parse(payer()) as never;
     }
@@ -74,6 +74,34 @@ it("n'envoie rien si les cotisations sont illisibles avant l'envoi", async () =>
   jest.mocked(appeler).mockRejectedValue(new ErreurApi("reseau"));
   expect(await poser()).toEqual({ erreur: expect.objectContaining({ genre: "reseau" }) });
   expect(appeler).not.toHaveBeenCalledWith("/epargne/cotiser/", expect.anything());
+});
+
+describe("part d'une tontine", () => {
+  const part = (id: number, statut: string, a_transaction = true) => ({ ...ligne(id, "5000.00", "Marché"), statut, a_transaction });
+  async function payer() {
+    const issue = payerPart({ tontine: 7, reseau: "moov" }).then((id) => ({ id }), (erreur: unknown) => ({ erreur }));
+    await jest.advanceTimersByTimeAsync(60_000);
+    return issue;
+  }
+
+  it("réponse perdue : retrouve la part qui était à payer, sans renvoyer", async () => {
+    serveur([[part(3, "en_attente", false), part(2, "validee")], [part(3, "initiee"), part(2, "validee")]], echec("reseau"));
+    expect(await payer()).toEqual({ id: 3 });
+    expect(envois).toBe(1);
+  });
+
+  it("réponse perdue et rien de payé : le dit, sans renvoyer", async () => {
+    serveur([[part(3, "en_attente", false), part(2, "validee"), ligne(9)]], echec("serveur"));
+    expect(await payer()).toEqual({ erreur: expect.any(PaiementIncertain) });
+    expect(envois).toBe(1);
+  });
+
+  it("le suivi sait qu'il s'agit d'une tontine", async () => {
+    jest.mocked(appeler).mockImplementation(
+      async (_, { schema }) => schema.parse({ ...reponse(9), tontine: 7, tontine_nom: "Marché" }) as never,
+    );
+    expect((await lireSuivi(9)).tontine).toBe(7);
+  });
 });
 
 it.each([

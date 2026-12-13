@@ -1,7 +1,7 @@
 import { appeler } from "@/coeur/client";
 import { ErreurApi } from "@/coeur/erreurs";
 
-import { lireTontines, rejoindreTontine } from "./api";
+import { lireTontine, lireTontines, lireTours, ordreFixe, rejoindreTontine, tourAPayer } from "./api";
 
 jest.mock("@/coeur/client", () => ({ appeler: jest.fn() }));
 
@@ -55,4 +55,35 @@ it("ressort aussitôt de l'épargne personnelle de quelqu'un", async () => {
   serveur({ "/tontines/9/rejoindre/": {}, "/tontines/9/": brute(9, "[sys:pension] 5"), "/tontines/9/quitter/": {} });
   await expect(rejoindreTontine(9)).rejects.toMatchObject({ statut: 404 });
   expect(appels).toContain("/tontines/9/quitter/");
+});
+
+describe("ordre", () => {
+  const membre = (id: number, ordre_passage: number | null) => ({
+    id, phone: "+2290197000000", full_name: "A", role: "membre", ordre_passage,
+  });
+  it.each([
+    ["chacun a son tour", [membre(1, 2), membre(2, 1)], true],
+    ["un membre vient d'arriver", [membre(1, 1), membre(2, null)], false],
+    ["un membre est parti", [membre(1, 1), membre(2, 3)], false],
+  ])("%s", async (_, membres, attendu) => {
+    serveur({ "/tontines/2/": brute(2, "Marché", { membres }) });
+    expect(ordreFixe(await lireTontine(2))).toBe(attendu);
+  });
+});
+
+describe("tour à payer le 13 novembre", () => {
+  const tour = (numero: number, ma_cotisation: string | null, statut = "en_collecte") => ({
+    id: numero, numero, date_echeance: `2026-1${numero}-01`, statut, ma_cotisation, est_en_cours: numero === 1,
+    beneficiaire: { id: numero, full_name: "A", phone: "+2290197000000" },
+    nb_cotisations_attendues: 3, nb_cotisations_validees: 1, versement: null,
+  });
+  it.each([
+    ["commence par le plus ancien en retard", [tour(0, null), tour(1, null), tour(2, null)], 0],
+    ["reprend un paiement refusé", [tour(0, "validee"), tour(1, "echouee")], 1],
+    ["ne fait pas payer un tour à venir", [tour(0, "validee"), tour(1, "validee"), tour(2, null)], null],
+    ["ne fait pas payer un tour déjà versé", [tour(0, null, "verse"), tour(1, "validee")], null],
+  ])("%s", async (_, tours, attendu) => {
+    serveur({ "/tontines/2/tours/": tours });
+    expect(tourAPayer(await lireTours(2), "2026-11-13")?.numero ?? null).toBe(attendu);
+  });
 });
