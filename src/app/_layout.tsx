@@ -7,9 +7,12 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
+import { StyleSheet, View } from "react-native";
 
 import { restaurerJetons, useJetons } from "@/coeur/jetons";
 import { requetes } from "@/coeur/requetes";
+import { suivreVerrou, useVerrou } from "@/coeur/verrou";
+import { EcranVerrou } from "@/fonctionnalites/session/EcranVerrou";
 import { couleurs, polices } from "@/ui/theme";
 
 void SplashScreen.preventAutoHideAsync();
@@ -21,11 +24,14 @@ export default function Racine() {
     [polices.fort]: Onest_700Bold,
   });
   const etat = useJetons((s) => s.etat);
+  const verrou = useVerrou((s) => s.etat);
+  const cache = etat === "connecte" && verrou !== "ouvert";
   // Si une police ne charge pas, on ouvre quand même avec celle du téléphone.
   const pret = (chargees || erreur !== null) && etat !== "chargement";
 
   useEffect(() => {
     void restaurerJetons();
+    return suivreVerrou();
   }, []);
 
   useEffect(() => {
@@ -37,14 +43,24 @@ export default function Racine() {
   return (
     <QueryClientProvider client={requetes}>
       <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: couleurs.bissap } }}>
-        <Stack.Protected guard={etat === "connecte"}>
-          <Stack.Screen name="(membre)" />
-        </Stack.Protected>
-        <Stack.Protected guard={etat === "anonyme"}>
-          <Stack.Screen name="(entree)" />
-        </Stack.Protected>
-      </Stack>
+      {/* Les écrans restent en place dessous : un paiement en cours n'est pas perdu. */}
+      <View
+        style={styles.ecrans}
+        accessibilityElementsHidden={cache}
+        importantForAccessibility={cache ? "no-hide-descendants" : "auto"}
+      >
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: couleurs.bissap } }}>
+          <Stack.Protected guard={etat === "connecte"}>
+            <Stack.Screen name="(membre)" />
+          </Stack.Protected>
+          <Stack.Protected guard={etat === "anonyme"}>
+            <Stack.Screen name="(entree)" />
+          </Stack.Protected>
+        </Stack>
+      </View>
+      {cache && <EcranVerrou verrouille={verrou === "verrouille"} />}
     </QueryClientProvider>
   );
 }
+
+const styles = StyleSheet.create({ ecrans: { flex: 1 } });

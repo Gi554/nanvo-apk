@@ -1,4 +1,4 @@
-import { act, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, waitFor } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 import { Text } from "react-native";
 
@@ -6,9 +6,12 @@ import Racine from "@/app/_layout";
 import GroupeEntree from "@/app/(entree)/_layout";
 import Groupe, { unstable_settings } from "@/app/(membre)/_layout";
 import Onglets, { unstable_settings as reglagesOnglets } from "@/app/(membre)/(onglets)/_layout";
+import { demanderEmpreinte } from "@/coeur/empreinte";
 import { useJetons } from "@/coeur/jetons";
+import { useVerrou } from "@/coeur/verrou";
 
 jest.mock("@/coeur/config", () => ({ SERVEUR: "https://serveur.test" }));
+jest.mock("@/coeur/empreinte", () => ({ demanderEmpreinte: jest.fn() }));
 jest.mock("expo-font", () => ({ useFonts: () => [true, null] }));
 
 const mockCoffre = new Map<string, string>();
@@ -48,6 +51,8 @@ async function ouvrir(initialUrl: string) {
 
 beforeEach(() => {
   mockCoffre.clear();
+  jest.mocked(demanderEmpreinte).mockResolvedValue("oui");
+  useVerrou.setState({ etat: "verrouille" });
   useJetons.setState({ etat: "chargement", jetons: null, expiree: false });
 });
 
@@ -67,4 +72,15 @@ it("ouvre l'accueil après la connexion", async () => {
 it("ne montre aucun écran de membre sans session", async () => {
   const app = await ouvrir("/poser");
   expect(app.getPathname()).toBe("/");
+});
+
+it("cache les écrans d'une session retrouvée tant que l'empreinte manque", async () => {
+  mockCoffre.set("nanvo.jetons", JSON.stringify(jetons));
+  jest.mocked(demanderEmpreinte).mockResolvedValue("non");
+  const app = await ouvrir("/");
+  await waitFor(() => expect(app.getByRole("button", { name: "Ouvrir Nanvo" })).toBeTruthy());
+  jest.mocked(demanderEmpreinte).mockResolvedValue("oui");
+  await fireEvent.press(app.getByRole("button", { name: "Ouvrir Nanvo" }));
+  await waitFor(() => expect(app.queryByRole("button", { name: "Ouvrir Nanvo" })).toBeNull());
+  expect(app.getPathname()).toBe("/accueil");
 });
