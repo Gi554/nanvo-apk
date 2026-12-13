@@ -1,0 +1,50 @@
+# À corriger sur le serveur
+
+Constaté en lisant le code de `nanvo_backend` (`main`, commit 9b4876d) le 13 décembre 2026. Ces corrections se font dans le dépôt du serveur, une PR chacune.
+
+## Avant tout paiement réel
+
+**1. Un client peut être débité sans que sa cotisation soit enregistrée.**
+`cotisation_pension` et `tontine_cotiser` n'enregistrent la transaction qu'après la réponse de FeexPay. Si FeexPay met plus de 20 secondes, tout est annulé en base. Si le client confirme quand même, la confirmation arrive avec une référence inconnue et elle est ignorée.
+À faire : enregistrer la transaction et sa clé avant l'appel, la garder « à vérifier » en cas de délai dépassé, et rattacher la confirmation grâce à `callback_info`.
+
+**2. Un double envoi sur l'épargne crée deux paiements.**
+`POST /epargne/cotiser/` crée une nouvelle cotisation à chaque appel. Les tontines ont une protection, pas l'épargne. `POST /epargne/retraits/` a le même défaut.
+À faire : accepter un en-tête `Idempotency-Key` et renvoyer le premier résultat si la clé est déjà connue.
+
+**3. Un retrait ne demande aucune confirmation d'identité.**
+Un téléphone déverrouillé suffit. L'argent part sur le numéro du compte, ce qui limite le risque sans le supprimer.
+À faire : exiger le mot de passe ou un code personnel au moment du retrait.
+
+**4. L'attestation dit que l'épargne est « bloquée ».**
+Le membre peut la retirer juste après.
+À faire : corriger le texte, ou bloquer réellement le montant.
+
+## Avant les premiers utilisateurs
+
+**5. La session dure 8 heures, même si on utilise l'appli.**
+L'échéance est fixée à la connexion et ne bouge plus. Le membre devrait retaper son mot de passe chaque jour.
+À faire : une session longue pour l'appli (30 jours sans activité), protégée par le verrouillage du téléphone.
+
+**6. Les limites d'essais sont comptées par adresse internet.**
+10 vérifications de code par heure et par adresse. Les opérateurs mobiles partagent souvent une adresse entre beaucoup de clients : de vrais membres peuvent être bloqués par d'autres.
+À faire : compter par numéro de téléphone, avec une limite plus large par adresse.
+
+**7. Les notifications ne marchent que dans un navigateur.**
+À faire : accepter les jetons de notification Android.
+
+**8. Les erreurs sont des phrases, sans code.**
+L'appli ne peut pas distinguer « solde insuffisant » de « montant trop petit » ni traduire.
+À faire : ajouter un champ `code` stable à côté de `detail`.
+
+**9. Rien ne permet d'imposer une mise à jour.**
+À faire : une adresse qui renvoie la version minimale acceptée.
+
+## Avant le Play Store
+
+**10. Le membre ne peut pas supprimer son compte.**
+Google l'exige pour les applis qui permettent d'en créer un.
+À faire : une demande de suppression, avec le sort de l'épargne restante et les durées de conservation légales.
+
+**11. `DEMO_MODE` renvoie le code de vérification dans la réponse.**
+Utile en test. À vérifier : désactivé en production.
