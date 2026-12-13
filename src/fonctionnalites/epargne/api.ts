@@ -42,5 +42,13 @@ function etatPiece(statut: "en_attente" | "initiee" | "validee" | "echouee", aTr
 
 export const lireEpargne = () => appeler("/epargne/capital/", { schema: schemaEpargne });
 
+/** Une page de l'historique, de la plus récente à la plus ancienne. */
+export const lireHistorique = (page: number) =>
+  appeler(`/mes-cotisations/?page=${page}&page_size=30`, {
+    schema: z
+      .object({ next: z.string().nullable(), results: z.array(schemaPiece) })
+      .transform((x) => ({ pieces: x.results, suite: x.next === null ? null : page + 1 })),
+  });
+
 export const lirePieces = async (nombre = 5) =>
   (await appeler(`/mes-cotisations/?page_size=${nombre}`, { schema: z.object({ results: z.array(schemaPiece) }) })).results;

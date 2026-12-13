@@ -41,6 +41,7 @@ const routes = {
   "(membre)/tontine/[id]": ecran("tontine"),
   "(membre)/tontine/ordre/[id]": ecran("ordre"),
   "(membre)/tontine/payer/[id]": ecran("payer"),
+  "(membre)/historique": ecran("historique"),
   "(membre)/retirer": ecran("retirer"),
   "(membre)/retraits": ecran("retraits"),
   "(membre)/documents": ecran("documents"),
