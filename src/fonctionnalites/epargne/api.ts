@@ -1,0 +1,44 @@
+import { z } from "zod";
+
+import { appeler } from "@/coeur/client";
+import { schemaMontant } from "@/coeur/montant";
+
+/** Le serveur range l'épargne personnelle dans une tontine dont le nom commence ainsi. */
+const PREFIXE_EPARGNE = "[sys:pension]";
+
+// Le solde affiché est ce que le membre peut retirer. Les intérêts estimés n'y
+// sont pas : ils ne sont pas garantis.
+const schemaEpargne = z.object({ solde_retirable: schemaMontant }).transform((e) => ({ solde: e.solde_retirable }));
+
+const schemaPiece = z
+  .object({
+    id: z.number().int(),
+    tontine_nom: z.string(),
+    montant: schemaMontant,
+    date_echeance: z.iso.date(),
+    statut: z.enum(["en_attente", "initiee", "validee", "echouee"]),
+    a_transaction: z.boolean(),
+  })
+  .transform((c) => ({
+    id: c.id,
+    montant: c.montant,
+    jour: c.date_echeance,
+    tontine: c.tontine_nom.startsWith(PREFIXE_EPARGNE) ? null : c.tontine_nom,
+    etat: etatPiece(c.statut, c.a_transaction),
+  }));
+
+export type EtatPiece = "posee" | "attente" | "ratee" | "due";
+export type Piece = z.infer<typeof schemaPiece>;
+
+function etatPiece(statut: "en_attente" | "initiee" | "validee" | "echouee", aTransaction: boolean): EtatPiece {
+  if (statut === "validee") return "posee";
+  if (statut === "initiee") return "attente";
+  // Après un paiement refusé, le serveur remet la cotisation « en attente » mais garde la transaction.
+  if (statut === "echouee" || aTransaction) return "ratee";
+  return "due";
+}
+
+export const lireEpargne = () => appeler("/epargne/capital/", { schema: schemaEpargne });
+
+export const lirePieces = async (nombre = 5) =>
+  (await appeler(`/mes-cotisations/?page_size=${nombre}`, { schema: z.object({ results: z.array(schemaPiece) }) })).results;

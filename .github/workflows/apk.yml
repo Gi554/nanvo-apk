@@ -1,0 +1,55 @@
+name: Vérifier et fabriquer l'APK de test
+
+on:
+  pull_request:
+    paths-ignore: ["**.md"]
+  push:
+    branches: [dev]
+    paths-ignore: ["**.md"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npx eslint . --max-warnings 0
+      - run: npx jest --ci
+
+  apk:
+    needs: verifier
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v6
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+      # Signé avec la clé de démonstration d'Expo : bon pour essayer, refusé par le Play Store.
+      - name: Fabriquer l'APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=armeabi-v7a,arm64-v8a
+      - run: |
+          mv android/app/build/outputs/apk/release/app-release.apk nanvo-test.apk
+          ls -lh nanvo-test.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nanvo-test-apk
+          path: nanvo-test.apk
+          retention-days: 14
+          if-no-files-found: error
