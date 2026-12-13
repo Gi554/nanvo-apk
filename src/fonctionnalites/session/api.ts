@@ -75,3 +75,22 @@ export const changerMotDePasse = ({ actuel, nouveau }: { actuel: string; nouveau
   });
 
 export const deconnecterPartout = () => appeler("/auth/logout/all/", { methode: "POST", schema: z.unknown() });
+
+/** Le serveur répond la même chose que le compte existe ou non. */
+export const demanderNouveauMotDePasse = (telephone: string) =>
+  appeler("/auth/password/reset/", {
+    methode: "POST",
+    connecte: false,
+    schema: z.unknown(),
+    corps: { identifier: telephone },
+  });
+
+type NouveauMotDePasse = { telephone: string; code: string; motDePasse: string };
+
+export const choisirMotDePasse = ({ telephone, code, motDePasse }: NouveauMotDePasse) =>
+  appeler("/auth/password/reset/confirm/", {
+    methode: "POST",
+    connecte: false,
+    schema: z.unknown(),
+    corps: { phone: telephone, code, new_password: motDePasse },
+  });

@@ -1,6 +1,13 @@
 import { appeler } from "@/coeur/client";
 
-import { changerMotDePasse, lireProfil, modifierProfil, type Profil } from "./api";
+import {
+  changerMotDePasse,
+  choisirMotDePasse,
+  demanderNouveauMotDePasse,
+  lireProfil,
+  modifierProfil,
+  type Profil,
+} from "./api";
 import { changements } from "./hooks";
 
 jest.mock("@/coeur/client", () => ({ appeler: jest.fn() }));
@@ -45,4 +52,13 @@ it("envoie l'ancien et le nouveau mot de passe", async () => {
     "/auth/password/change/",
     expect.objectContaining({ methode: "POST", corps: { current_password: "ancien-mot", new_password: "nouveau-mot" } }),
   );
+});
+
+it("demande puis choisit un nouveau mot de passe sans session", async () => {
+  await demanderNouveauMotDePasse("+2290197000000");
+  await choisirMotDePasse({ telephone: "+2290197000000", code: "123456", motDePasse: "nouveau-mot" });
+  expect(jest.mocked(appeler).mock.calls.map(([chemin, o]) => [chemin, o.connecte, o.corps])).toEqual([
+    ["/auth/password/reset/", false, { identifier: "+2290197000000" }],
+    ["/auth/password/reset/confirm/", false, { phone: "+2290197000000", code: "123456", new_password: "nouveau-mot" }],
+  ]);
 });

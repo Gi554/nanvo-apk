@@ -5,7 +5,7 @@ import { ErreurApi, messageErreur } from "@/coeur/erreurs";
 import { useJetons } from "@/coeur/jetons";
 import { lireTelephone } from "@/coeur/telephone";
 import { t } from "@/coeur/textes";
-import { useConnecter } from "@/fonctionnalites/session/hooks";
+import { useConnecter, useNumeroSaisi } from "@/fonctionnalites/session/hooks";
 import { Bouton } from "@/ui/Bouton";
 import { Champ, type RefChamp } from "@/ui/Champ";
 import { EcranFormulaire } from "@/ui/EcranFormulaire";
@@ -15,7 +15,7 @@ const messageConnexion = (erreur: unknown) =>
   erreur instanceof ErreurApi && erreur.statut === 401 ? t("connexion.refus") : messageErreur(erreur);
 
 export default function Connexion() {
-  const [saisie, setSaisie] = useState("");
+  const [saisie, setSaisie] = useState(() => useNumeroSaisi.getState().numero);
   const [motDePasse, setMotDePasse] = useState("");
   const [essaye, setEssaye] = useState(false);
   const champMotDePasse = useRef<RefChamp>(null);
@@ -64,6 +64,14 @@ export default function Connexion() {
       />
       {connecter.isError && <Message genre="erreur" texte={messageConnexion(connecter.error)} />}
       <Bouton titre={t("connexion.bouton")} onPress={envoyer} enCours={connecter.isPending} />
+      <Bouton
+        titre={t("connexion.oublie")}
+        genre="lien"
+        onPress={() => {
+          useNumeroSaisi.setState({ numero: saisie });
+          router.push("/mot-de-passe-oublie");
+        }}
+      />
       <Bouton titre={t("connexion.versInscription")} genre="lien" onPress={() => router.replace("/inscription")} />
     </EcranFormulaire>
   );

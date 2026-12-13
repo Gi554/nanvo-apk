@@ -12,6 +12,9 @@ import type { Informations, Profil } from "./api";
 type Verification = { telephone: string; parEmail: boolean } | null;
 export const useVerification = create<{ enCours: Verification }>(() => ({ enCours: null }));
 
+/** Numéro tapé à la connexion, repris par « Mot de passe oublié ». Gardé en mémoire seulement. */
+export const useNumeroSaisi = create(() => ({ numero: "" }));
+
 const verifier = (enCours: Verification) => useVerification.setState({ enCours });
 
 /** Le serveur ne donne pas de code d'erreur : on reconnaît ces refus à leur texte. */
@@ -93,3 +96,6 @@ export const useDeconnecterPartout = () =>
       requetes.clear();
     },
   });
+
+export const useDemanderNouveauMotDePasse = () => useMutation({ mutationFn: api.demanderNouveauMotDePasse });
+export const useChoisirMotDePasse = () => useMutation({ mutationFn: api.choisirMotDePasse });
