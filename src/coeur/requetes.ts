@@ -1,6 +1,13 @@
-import { QueryClient } from "@tanstack/react-query";
+import { focusManager, QueryClient } from "@tanstack/react-query";
+import { AppState } from "react-native";
 
 import { ErreurApi } from "./erreurs";
+
+// Le membre quitte l'appli pour taper son code Mobile Money : au retour, on relit le serveur.
+focusManager.setEventListener((prevenir) => {
+  const ecoute = AppState.addEventListener("change", (etat) => prevenir(etat === "active"));
+  return () => ecoute.remove();
+});
 
 export const requetes = new QueryClient({
   defaultOptions: {
