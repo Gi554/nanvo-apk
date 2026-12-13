@@ -1,42 +1,16 @@
 import { Redirect } from "expo-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { useSansCapture } from "@/coeur/capture";
-import { ErreurApi, messageErreur } from "@/coeur/erreurs";
 import { ecrireTelephone } from "@/coeur/telephone";
 import { t } from "@/coeur/textes";
+import { messageCode, useCompteARebours } from "@/fonctionnalites/session/code";
 import { useRenvoyerCode, useVerification, useVerifierCode } from "@/fonctionnalites/session/hooks";
 import { Bouton } from "@/ui/Bouton";
 import { Champ } from "@/ui/Champ";
 import { EcranFormulaire } from "@/ui/EcranFormulaire";
 import { Message } from "@/ui/Message";
 import { Texte } from "@/ui/Texte";
-
-/** Code faux, ou bien expiré ou bloqué après trop d'essais : dans ce cas il en faut un nouveau. */
-function messageCode(erreur: unknown): string {
-  const refus = erreur instanceof ErreurApi ? erreur.champs.code : undefined;
-  if (!refus) return messageErreur(erreur);
-  return t(/incorrect/i.test(refus) ? "code.faux" : "code.perime");
-}
-
-const ATTENTE = 60_000;
-
-/** Secondes restantes, calculées sur l'horloge : justes même si l'appli est passée en arrière-plan. */
-function useCompteARebours() {
-  const [fin, setFin] = useState(() => Date.now() + ATTENTE);
-  const [maintenant, setMaintenant] = useState(() => Date.now());
-  const reste = Math.max(0, Math.ceil((fin - maintenant) / 1000));
-  useEffect(() => {
-    if (reste === 0) return;
-    const minuteur = setInterval(() => setMaintenant(Date.now()), 1000);
-    return () => clearInterval(minuteur);
-  }, [reste]);
-  const relancer = () => {
-    setMaintenant(Date.now());
-    setFin(Date.now() + ATTENTE);
-  };
-  return { reste, relancer };
-}
 
 export default function Code() {
   useSansCapture();
