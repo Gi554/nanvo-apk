@@ -68,7 +68,7 @@ Ces limites sont des objectifs. On les mesure dès la première version et à ch
 
 1. Une tâche = une branche = un commit = une PR.
 2. Personne n'envoie directement sur `main` ni sur `dev`.
-3. Les PR vont vers `dev`. `main` ne reçoit que des versions essayées sur un vrai téléphone.
+3. Une fonctionnalité va jusqu’au bout avant la suivante : PR vers `dev` (staging), fusion, puis PR de `dev` vers `main`.
 4. Noms de branches : `feat/…`, `fix/…`, `docs/…`, `outil/…`.
 5. Types, style et tests doivent être verts avant de fusionner.
 6. Une PR qui change un écran contient une capture.

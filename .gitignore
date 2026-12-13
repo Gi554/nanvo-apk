@@ -16,3 +16,11 @@ android/local.properties
 *.jks
 *.keystore
 keystore.properties
+
+# Expo : le dossier android/ est fabriqué à partir de app.json
+.expo/
+expo-env.d.ts
+/android/
+/ios/
+coverage/
+dist-web/
