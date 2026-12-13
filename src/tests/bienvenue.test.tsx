@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react-native";
 import { router } from "expo-router";
 
 import Bienvenue from "@/app/(entree)/index";
+import { useOuverture } from "@/ui/Ouverture";
 
 jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
 jest.mock("react-native-safe-area-context", () => ({
@@ -13,6 +14,7 @@ describe("écran de bienvenue", () => {
     ["Créer mon compte", "/inscription"],
     ["J’ai déjà un compte", "/connexion"],
   ])("« %s » ouvre %s", async (bouton, chemin) => {
+    useOuverture.setState({ levee: true });
     await render(<Bienvenue />);
     await fireEvent.press(screen.getByRole("button", { name: bouton }));
     expect(router.push).toHaveBeenLastCalledWith(chemin);

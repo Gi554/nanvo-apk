@@ -45,9 +45,15 @@ function Lettre({ rang, x, trace, echelle, immobile }: LettreProps) {
   );
 }
 
+type Props = {
+  largeur: number;
+  /** Déjà déployé : l'ouverture de l'appli vient de le jouer. */
+  pose?: boolean;
+};
+
 /** Le symbole prend le relais de l'écran d'ouverture, la pièce saute, puis le nom se déploie. */
-export function LogoAnime({ largeur }: { largeur: number }) {
-  const immobile = useReducedMotion();
+export function LogoAnime({ largeur, pose = false }: Props) {
+  const immobile = useReducedMotion() || pose;
   const echelle = largeur / LARGEUR_MOT;
   const cote = HAUTEUR_LETTRE * echelle;
   const centre = (largeur - cote) / 2;

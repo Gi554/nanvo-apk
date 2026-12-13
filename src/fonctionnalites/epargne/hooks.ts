@@ -4,7 +4,8 @@ import * as api from "./api";
 import { sansDoublon } from "./parMois";
 
 export const useEpargne = () => useQuery({ queryKey: ["epargne", "solde"], queryFn: api.lireEpargne });
-export const usePieces = () => useQuery({ queryKey: ["epargne", "pieces"], queryFn: () => api.lirePieces() });
+/** Assez pour couvrir la semaine, même avec plusieurs pièces par jour. */
+export const usePieces = () => useQuery({ queryKey: ["epargne", "pieces"], queryFn: () => api.lirePieces(30) });
 
 export const useHistorique = () =>
   useInfiniteQuery({
