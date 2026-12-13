@@ -9,6 +9,7 @@ const schemaProfil = z.object({
   id: z.number().int(),
   phone: z.string(),
   full_name: z.string().nullable(),
+  reseau_mobile_money: z.enum(["mtn", "moov", "celtiis"]).nullable().catch(null),
 });
 
 export type Inscription = { nom: string; telephone: string; email: string | null; motDePasse: string };

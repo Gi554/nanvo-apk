@@ -10,10 +10,17 @@ import { N, PIECE } from "./formes";
 import { Texte } from "./Texte";
 import { couleurs, espaces } from "./theme";
 
-type Props = { titre: string; children: ReactNode };
+type Props = {
+  titre: string;
+  children: ReactNode;
+  /** Par défaut, revient à l'écran précédent. */
+  onRetour?: () => void;
+};
+
+const ecranPrecedent = () => (router.canGoBack() ? router.back() : router.replace("/"));
 
 /** Bandeau bissap et panneau blanc en forme d'arche, commun aux écrans où l'on écrit. */
-export function EcranFormulaire({ titre, children }: Props) {
+export function EcranFormulaire({ titre, children, onRetour = ecranPrecedent }: Props) {
   const marges = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView behavior="padding" style={styles.fond}>
@@ -22,7 +29,7 @@ export function EcranFormulaire({ titre, children }: Props) {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t("commun.retour")}
-            onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+            onPress={onRetour}
             style={styles.retour}
           >
             <Svg width={24} height={24} viewBox="0 0 24 24">

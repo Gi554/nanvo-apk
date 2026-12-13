@@ -13,11 +13,13 @@ type Options<S extends z.ZodType> = {
   corps?: object | (() => object);
   /** Envoie le jeton du membre. Faux pour l'inscription et la connexion. */
   connecte?: boolean;
+  /** Durée d'attente de la réponse, en millisecondes. */
+  delai?: number;
 };
 
-async function envoyer(chemin: string, methode: string, corps?: object, acces?: string) {
+async function envoyer(chemin: string, methode: string, corps?: object, acces?: string, delai = DELAI) {
   const arret = new AbortController();
-  const minuteur = setTimeout(() => arret.abort(), DELAI);
+  const minuteur = setTimeout(() => arret.abort(), delai);
   try {
     const reponse = await fetch(`${SERVEUR}${chemin}`, {
       method: methode,
@@ -76,18 +78,18 @@ function renouveler(): Promise<Jetons> {
  */
 export async function appeler<S extends z.ZodType>(
   chemin: string,
-  { schema, methode = "GET", corps, connecte = true }: Options<S>,
+  { schema, methode = "GET", corps, connecte = true, delai }: Options<S>,
 ): Promise<z.infer<S>> {
   const lireCorps = () => (typeof corps === "function" ? corps() : corps);
   const jetons = connecte ? useJetons.getState().jetons : null;
   if (connecte && !jetons) throw new ErreurApi("session");
 
-  let reponse = await envoyer(chemin, methode, lireCorps(), jetons?.access);
+  let reponse = await envoyer(chemin, methode, lireCorps(), jetons?.access, delai);
   if (reponse.statut === 401 && jetons) {
     // Une autre demande a pu renouveler le jeton pendant celle-ci.
     const actuels = useJetons.getState().jetons;
     const frais = actuels && actuels.access !== jetons.access ? actuels : await renouveler();
-    reponse = await envoyer(chemin, methode, lireCorps(), frais.access);
+    reponse = await envoyer(chemin, methode, lireCorps(), frais.access, delai);
     if (reponse.statut === 401) {
       await oublierJetons({ expiree: true });
       throw new ErreurApi("session", 401);

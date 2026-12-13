@@ -1,4 +1,4 @@
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import { ecrireJour } from "@/coeur/date";
 import { ecrireMontant } from "@/coeur/montant";
@@ -10,9 +10,19 @@ import type { EtatPiece, Piece } from "./api";
 
 const FOND: Record<EtatPiece, Couleur> = { posee: "mais", attente: "ciel", ratee: "dragee", due: "coton" };
 
-export function LignePiece({ piece }: { piece: Piece }) {
+type Props = { piece: Piece; onSuivre: () => void };
+
+/** Une pièce en attente s'ouvre : le membre reprend le suivi là où il l'avait laissé. */
+export function LignePiece({ piece, onSuivre }: Props) {
+  const enAttente = piece.etat === "attente";
   return (
-    <View accessible style={styles.ligne}>
+    <Pressable
+      accessible
+      accessibilityRole={enAttente ? "button" : undefined}
+      disabled={!enAttente}
+      onPress={onSuivre}
+      style={styles.ligne}
+    >
       <View style={[styles.piece, { backgroundColor: couleurs[FOND[piece.etat]] }]} />
       <View style={styles.milieu}>
         <Texte genre="fort" numberOfLines={1}>
@@ -23,7 +33,7 @@ export function LignePiece({ piece }: { piece: Piece }) {
         </Texte>
       </View>
       <Texte genre="fort">{ecrireMontant(piece.montant)}</Texte>
-    </View>
+    </Pressable>
   );
 }
 

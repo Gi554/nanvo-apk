@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -53,11 +54,12 @@ export default function Accueil() {
       </View>
 
       <View style={[styles.panneau, { paddingBottom: marges.bottom + espaces.l }]}>
+        <Bouton titre={t("accueil.poser")} onPress={() => router.push("/poser")} />
         {erreur && (
           <>
             {/* Des chiffres déjà reçus restent affichés, mais on dit qu'ils peuvent être dépassés. */}
             <Message genre="erreur" texte={epargne.data ? t("accueil.ancien") : messageErreur(erreur)} />
-            <Bouton titre={t("commun.reessayer")} onPress={recharger} enCours={recharge} />
+            <Bouton genre="lien" titre={t("commun.reessayer")} onPress={recharger} enCours={recharge} />
           </>
         )}
         {pieces.data && (
@@ -67,7 +69,11 @@ export default function Accueil() {
             </Texte>
             {pieces.data.length === 0 && <Texte style={styles.vide}>{t("accueil.vide")}</Texte>}
             {pieces.data.map((piece) => (
-              <LignePiece key={piece.id} piece={piece} />
+              <LignePiece
+                key={piece.id}
+                piece={piece}
+                onSuivre={() => router.push({ pathname: "/paiement/[id]", params: { id: piece.id } })}
+              />
             ))}
           </View>
         )}
