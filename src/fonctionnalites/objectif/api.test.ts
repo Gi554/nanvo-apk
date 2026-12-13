@@ -1,7 +1,7 @@
 import { ErreurApi } from "@/coeur/erreurs";
 import { lireMontant } from "@/coeur/montant";
 
-import { datesDuCoffre, lireObjectifs, parJour } from "./api";
+import { datesDuCoffre, datesPlusTard, lireObjectifs, parJour } from "./api";
 
 const mockAppeler = jest.fn();
 jest.mock("@/coeur/client", () => ({
@@ -55,4 +55,13 @@ it("calcule un rythme par jour", () => {
   expect(cas(10000, 10000, "2026-12-23")).toBeNull();
   expect(cas(10000, 0, null)).toBeNull();
   expect(cas(10000, 0, "2026-12-13")).toBeNull();
+});
+
+it("repousse un coffre, sans date plus proche ni au-delà de ce que le serveur accepte", () => {
+  const cas = (jusquau: string, pour: string | null = null) => datesPlusTard({ pour, jusquau }, "2026-12-13");
+  expect(cas("2027-03-13")).toEqual(["2027-04-13", "2027-06-13", "2027-09-13", "2028-03-13"]);
+  expect(cas("2027-03-13", "2027-05-01")).toContain("2027-05-01");
+  expect(cas("2027-03-13", "2027-01-01")).toHaveLength(4);
+  expect(cas("2031-10-13")).toEqual(["2031-11-13"]);
+  expect(cas("2031-12-01")).toEqual([]);
 });

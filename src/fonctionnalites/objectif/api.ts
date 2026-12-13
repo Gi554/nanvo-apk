@@ -81,6 +81,13 @@ export function datesDuCoffre({ pour }: Pick<Objectif, "pour">, jour = aujourdhu
   return [...new Set(dates)].sort();
 }
 
+/** Un coffre fermé peut l'être plus longtemps, jamais moins. Le serveur refuse au-delà de 5 ans. */
+export function datesPlusTard({ pour, jusquau }: { pour: string | null; jusquau: string }, jour = aujourdhui()): string[] {
+  const dates = [1, 3, 6, 12].map((mois) => decalerMois(jusquau, mois));
+  if (pour && pour > jusquau) dates.push(pour);
+  return [...new Set(dates)].filter((date) => date <= decalerMois(jour, 59)).sort();
+}
+
 /** Ce qu'il faudrait poser par jour pour arriver à temps, arrondi à 50 FCFA au-dessus. Un repère, pas une obligation. */
 export function parJour({ but, solde, pour }: Pick<Objectif, "but" | "solde" | "pour">, jour = aujourdhui()): Montant | null {
   if (!pour || pour <= jour || solde >= but) return null;
