@@ -12,17 +12,20 @@ import { Message } from "@/ui/Message";
 import { Texte } from "@/ui/Texte";
 import { couleurs, espaces } from "@/ui/theme";
 
-import { datesDuCoffre, type Objectif } from "./api";
+import { datesDuCoffre, datesPlusTard, type Objectif } from "./api";
 import { useFermerCoffre, useGarderCoffre, useOuvrirCoffre } from "./hooks";
 
 /** Coffre ouvert : choisir une date. Coffre fermé : demander l'ouverture, ou changer d'avis. */
 export function CoffreFort({ objectif }: { objectif: Objectif }) {
   const { id, coffre } = objectif;
   const [jusquau, setJusquau] = useState<string | null>(null);
+  const [repousse, setRepousse] = useState(false);
   const fermer = useFermerCoffre();
   const ouvrir = useOuvrirCoffre();
   const garder = useGarderCoffre();
   const erreur = fermer.error ?? ouvrir.error ?? garder.error;
+
+  const plusTard = coffre ? datesPlusTard({ pour: objectif.pour, jusquau: coffre.jusquau }) : [];
 
   return (
     <View style={styles.bloc}>
@@ -58,6 +61,46 @@ export function CoffreFort({ objectif }: { objectif: Objectif }) {
       {coffre && !coffre.ouverture && (
         <>
           <Texte>{`${t("coffre.ferme")} ${ecrireDate(coffre.jusquau)}. ${t("coffre.ferme.fin")}`}</Texte>
+          {repousse && (
+            <Choix
+              titre={t("coffre.repousser.titre")}
+              options={plusTard.map((date) => ({ valeur: date, texte: ecrireDate(date) }))}
+              choisi={jusquau}
+              onChoisir={setJusquau}
+            />
+          )}
+          {repousse && jusquau && (
+            <Confirmer
+              key={jusquau}
+              genre="principal"
+              titre={t("coffre.repousser.choisir")}
+              question={`${t("coffre.fermer.debut")} ${ecrireDate(jusquau)}. ${t("coffre.repousser.fin")}`}
+              oui={t("coffre.repousser.oui")}
+              onConfirmer={() =>
+                fermer.mutate(
+                  { id, jusquau },
+                  {
+                    onSuccess: () => {
+                      setRepousse(false);
+                      setJusquau(null);
+                    },
+                  },
+                )
+              }
+              enCours={fermer.isPending}
+            />
+          )}
+          {!repousse && plusTard.length > 0 && (
+            <Bouton
+              genre="lien"
+              titre={t("coffre.repousser")}
+              onPress={() => {
+                // La date choisie pour fermer le coffre ne vaut plus ici.
+                setJusquau(null);
+                setRepousse(true);
+              }}
+            />
+          )}
           <Confirmer
             titre={t("coffre.ouvrir")}
             question={t("coffre.ouvrir.question")}
