@@ -17,13 +17,33 @@
         "monochromeImage": "./assets/icone-mono.png"
       }
     },
-    "web": { "bundler": "metro", "favicon": "./assets/icone.png" },
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/icone.png"
+    },
     "plugins": [
       "expo-router",
       "expo-font",
-      ["expo-splash-screen", { "image": "./assets/ouverture.png", "imageWidth": 160, "backgroundColor": "#A80F4E" }],
-      ["expo-secure-store", { "configureAndroidBackup": true }]
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/ouverture.png",
+          "imageWidth": 160,
+          "backgroundColor": "#A80F4E"
+        }
+      ],
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": true
+        }
+      ]
     ],
-    "experiments": { "typedRoutes": true }
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "serveur": "https://api-test.nanvo.app/api"
+    }
   }
 }
