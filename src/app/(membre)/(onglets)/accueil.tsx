@@ -57,6 +57,7 @@ export default function Accueil() {
       }
     >
       <Bouton titre={t("accueil.poser")} onPress={() => router.push("/poser")} />
+      <Bouton genre="lien" titre={t("accueil.retirer")} onPress={() => router.push("/retirer")} />
       {erreur && (
         <>
           {/* Des chiffres déjà reçus restent affichés, mais on dit qu'ils peuvent être dépassés. */}
