@@ -10,6 +10,7 @@ import { ArcheEtPiece } from "@/ui/ArcheEtPiece";
 import { Bouton } from "@/ui/Bouton";
 import { GrandMontant } from "@/ui/GrandMontant";
 import { Message } from "@/ui/Message";
+import { Personnage } from "@/ui/Personnage";
 import { Texte } from "@/ui/Texte";
 import { couleurs, espaces } from "@/ui/theme";
 
@@ -21,6 +22,11 @@ function Suivi({ id }: { id: number }) {
   const etat = data?.etat ?? "attente";
 
   const fond = { attente: "mais", reussi: "bissap", echoue: "dragee" } as const;
+  const personnage = {
+    attente: "rachidatou-neutre",
+    reussi: "mama-adjo-sourire",
+    echoue: "senan-inquiet",
+  } as const;
   const encre = etat === "reussi" ? "coton" : "nuit";
   const texte = etat === "attente" && long ? t("paiement.attente.long") : t(`paiement.${etat}.texte`);
 
@@ -34,12 +40,15 @@ function Suivi({ id }: { id: number }) {
     >
       <StatusBar style={etat === "reussi" ? "light" : "dark"} />
       <View style={styles.haut}>
-        <ArcheEtPiece
-          taille={120}
-          posee={etat === "reussi"}
-          arche={etat === "reussi" ? "coton" : "nuit"}
-          piece={etat === "reussi" ? "mais" : "bissap"}
-        />
+        <View style={styles.scene}>
+          <ArcheEtPiece
+            taille={120}
+            posee={etat === "reussi"}
+            arche={etat === "reussi" ? "coton" : "nuit"}
+            piece={etat === "reussi" ? "mais" : "bissap"}
+          />
+          <Personnage key={etat} nom={personnage[etat]} largeur={140} seLeve />
+        </View>
         <View accessibilityLiveRegion="polite" style={styles.textes}>
           <Texte genre="titre" couleur={encre} style={styles.titre}>
             {t(`paiement.${etat}.titre`)}
@@ -69,6 +78,7 @@ export default function Paiement() {
 const styles = StyleSheet.create({
   page: { flexGrow: 1, paddingHorizontal: espaces.l, justifyContent: "space-between", gap: espaces.l },
   haut: { gap: espaces.l },
+  scene: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" },
   textes: { gap: espaces.s },
   titre: { fontSize: 28, lineHeight: 34 },
   boutons: { gap: espaces.s },

@@ -10,6 +10,7 @@ import { useDeconnecter, useProfil } from "@/fonctionnalites/session/hooks";
 import { Bouton } from "@/ui/Bouton";
 import { GrandMontant } from "@/ui/GrandMontant";
 import { Message } from "@/ui/Message";
+import { Personnage } from "@/ui/Personnage";
 import { Texte } from "@/ui/Texte";
 import { couleurs, espaces, tailles } from "@/ui/theme";
 
@@ -67,7 +68,12 @@ export default function Accueil() {
             <Texte genre="fort" accessibilityRole="header">
               {t("accueil.pieces")}
             </Texte>
-            {pieces.data.length === 0 && <Texte style={styles.vide}>{t("accueil.vide")}</Texte>}
+            {pieces.data.length === 0 && (
+              <View style={styles.vide}>
+                <Personnage nom="mama-adjo-epargne" largeur={200} />
+                <Texte style={styles.centre}>{t("accueil.vide")}</Texte>
+              </View>
+            )}
             {pieces.data.map((piece) => (
               <LignePiece
                 key={piece.id}
@@ -103,6 +109,7 @@ const styles = StyleSheet.create({
     paddingTop: espaces.xl,
     gap: espaces.l,
   },
-  vide: { paddingVertical: espaces.m },
+  vide: { alignItems: "center", gap: espaces.m, paddingVertical: espaces.l },
+  centre: { textAlign: "center" },
   bas: { flexGrow: 1, justifyContent: "flex-end" },
 });
