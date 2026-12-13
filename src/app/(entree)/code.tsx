@@ -1,6 +1,7 @@
 import { Redirect } from "expo-router";
 import { useEffect, useState } from "react";
 
+import { useSansCapture } from "@/coeur/capture";
 import { ErreurApi, messageErreur } from "@/coeur/erreurs";
 import { ecrireTelephone } from "@/coeur/telephone";
 import { t } from "@/coeur/textes";
@@ -38,6 +39,7 @@ function useCompteARebours() {
 }
 
 export default function Code() {
+  useSansCapture();
   const enCours = useVerification((s) => s.enCours);
   const [code, setCode] = useState("");
   const { reste, relancer } = useCompteARebours();

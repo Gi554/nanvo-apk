@@ -32,6 +32,7 @@ const routes = {
   "(membre)/(onglets)/_layout": { default: Onglets, unstable_settings: reglagesOnglets },
   "(membre)/(onglets)/accueil": ecran("accueil"),
   "(membre)/(onglets)/profil": ecran("profil"),
+  "(membre)/documents": ecran("documents"),
   "(membre)/modifier-profil": ecran("modifier"),
   "(membre)/mot-de-passe": ecran("mot de passe"),
   "(membre)/paiement/[id]": ecran("paiement"),
