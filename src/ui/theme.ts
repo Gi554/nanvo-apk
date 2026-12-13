@@ -7,6 +7,8 @@ export const couleurs = {
   ciel: "#BFE0F2",
   dragee: "#FFD3DF",
   coton: "#FFFFFF",
+  /** Nuit éclaircie, pour les contours et les exemples de saisie. Contraste de 5 sur blanc. */
+  gris: "#7D6472",
 } as const;
 
 export type Couleur = keyof typeof couleurs;

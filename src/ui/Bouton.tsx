@@ -1,21 +1,39 @@
-import { Pressable, StyleSheet } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet } from "react-native";
 
 import { Texte } from "./Texte";
 import { couleurs, espaces, HAUTEUR_BOUTON } from "./theme";
 
-type Props = { titre: string; onPress: () => void; genre?: "principal" | "discret" };
+type Props = {
+  titre: string;
+  onPress: () => void;
+  /** « discret » se pose sur un fond foncé, « lien » sur un fond clair. */
+  genre?: "principal" | "discret" | "lien";
+  enCours?: boolean;
+  inactif?: boolean;
+};
 
-export function Bouton({ titre, onPress, genre = "principal" }: Props) {
-  const principal = genre === "principal";
+export function Bouton({ titre, onPress, genre = "principal", enCours = false, inactif = false }: Props) {
+  const bloque = enCours || inactif;
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={titre}
+      accessibilityState={{ disabled: bloque, busy: enCours }}
+      disabled={bloque}
       onPress={onPress}
-      style={({ pressed }) => [styles.base, principal ? styles.principal : styles.discret, pressed && styles.appuye]}
+      style={({ pressed }) => [styles.base, styles[genre], (pressed || inactif) && styles.appuye]}
     >
-      <Texte genre="fort" couleur={principal ? "nuit" : "coton"} style={styles.titre}>
-        {titre}
-      </Texte>
+      {enCours ? (
+        <ActivityIndicator color={genre === "discret" ? couleurs.coton : couleurs.nuit} />
+      ) : (
+        <Texte
+          genre="fort"
+          couleur={genre === "discret" ? "coton" : "nuit"}
+          style={[styles.titre, genre === "lien" && styles.souligne]}
+        >
+          {titre}
+        </Texte>
+      )}
     </Pressable>
   );
 }
@@ -31,6 +49,8 @@ const styles = StyleSheet.create({
   },
   principal: { backgroundColor: couleurs.mais },
   discret: { borderWidth: 2, borderColor: couleurs.coton },
-  appuye: { opacity: 0.8 },
+  lien: {},
+  appuye: { opacity: 0.7 },
   titre: { textAlign: "center" },
+  souligne: { textDecorationLine: "underline" },
 });
