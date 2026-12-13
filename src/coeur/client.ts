@@ -9,7 +9,7 @@ const DELAI = 20_000;
 type Options<S extends z.ZodType> = {
   schema: S;
   methode?: "GET" | "POST" | "PATCH";
-  /** Une fonction est relue à chaque envoi : utile si le corps contient un jeton renouvelé entre-temps. */
+  /** Un FormData part tel quel, pour les photos. Une fonction est relue à chaque envoi : utile si le corps contient un jeton renouvelé entre-temps. */
   corps?: object | (() => object);
   /** Envoie le jeton du membre. Faux pour l'inscription et la connexion. */
   connecte?: boolean;
@@ -25,10 +25,11 @@ async function envoyer(chemin: string, methode: string, corps?: object, acces?: 
       method: methode,
       headers: {
         Accept: "application/json",
-        ...(corps && { "Content-Type": "application/json" }),
+        // Pour une photo, fetch écrit lui-même le type et la limite entre les parties.
+        ...(corps && !(corps instanceof FormData) && { "Content-Type": "application/json" }),
         ...(acces && { Authorization: `Bearer ${acces}` }),
       },
-      body: corps && JSON.stringify(corps),
+      body: corps instanceof FormData ? corps : corps && JSON.stringify(corps),
       signal: arret.signal,
     });
     const texte = await reponse.text();

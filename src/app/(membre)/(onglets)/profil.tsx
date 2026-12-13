@@ -6,10 +6,12 @@ import { ecrireDate, ecrireMois } from "@/coeur/date";
 import { messageErreur } from "@/coeur/erreurs";
 import { ecrireTelephone } from "@/coeur/telephone";
 import { t } from "@/coeur/textes";
+import { useDocuments } from "@/fonctionnalites/identite/hooks";
 import { useDeconnecter, useProfil } from "@/fonctionnalites/session/hooks";
 import { Bouton } from "@/ui/Bouton";
 import { EcranOnglet } from "@/ui/EcranOnglet";
 import { Ligne } from "@/ui/Ligne";
+import { LigneMenu } from "@/ui/LigneMenu";
 import { Message } from "@/ui/Message";
 import { Texte } from "@/ui/Texte";
 import { couleurs, espaces } from "@/ui/theme";
@@ -23,6 +25,7 @@ const initiales = (nom: string) =>
 
 export default function Profil() {
   const profil = useProfil();
+  const documents = useDocuments();
   const deconnecter = useDeconnecter();
   const membre = profil.data;
   const nom = membre?.full_name?.trim();
@@ -30,7 +33,10 @@ export default function Profil() {
   return (
     <EcranOnglet
       recharge={profil.isRefetching}
-      onRecharger={() => void profil.refetch()}
+      onRecharger={() => {
+        void profil.refetch();
+        void documents.refetch();
+      }}
       haut={
         <View style={styles.identite}>
           {nom && (
@@ -81,7 +87,14 @@ export default function Profil() {
             <Ligne nom={t("profil.depuis")} valeur={ecrireMois(membre.created_at)} />
           </View>
           <Bouton titre={t("profil.modifier")} onPress={() => router.push("/modifier-profil")} />
-          <Bouton genre="lien" titre={t("profil.motDePasse")} onPress={() => router.push("/mot-de-passe")} />
+          <View>
+            <LigneMenu
+              nom={t("documents.titre")}
+              valeur={documents.data && t(`documents.${documents.data.etat}`)}
+              onPress={() => router.push("/documents")}
+            />
+            <LigneMenu nom={t("profil.motDePasse")} onPress={() => router.push("/mot-de-passe")} />
+          </View>
         </>
       )}
       <View style={styles.bas}>

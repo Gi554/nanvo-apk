@@ -5,10 +5,12 @@ import { messageErreur } from "@/coeur/erreurs";
 import { t } from "@/coeur/textes";
 import { useEpargne, usePieces } from "@/fonctionnalites/epargne/hooks";
 import { LignePiece } from "@/fonctionnalites/epargne/LignePiece";
+import { useDocuments } from "@/fonctionnalites/identite/hooks";
 import { useProfil } from "@/fonctionnalites/session/hooks";
 import { Bouton } from "@/ui/Bouton";
 import { EcranOnglet } from "@/ui/EcranOnglet";
 import { GrandMontant } from "@/ui/GrandMontant";
+import { LigneMenu } from "@/ui/LigneMenu";
 import { Message } from "@/ui/Message";
 import { Personnage } from "@/ui/Personnage";
 import { Texte } from "@/ui/Texte";
@@ -18,6 +20,8 @@ export default function Accueil() {
   const profil = useProfil();
   const epargne = useEpargne();
   const pieces = usePieces();
+  const documents = useDocuments();
+  const identite = documents.data?.etat;
 
   const prenom = profil.data?.full_name?.trim().split(/\s+/)[0];
   const erreur = epargne.error ?? pieces.error;
@@ -59,6 +63,12 @@ export default function Accueil() {
           <Message genre="erreur" texte={epargne.data ? t("accueil.ancien") : messageErreur(erreur)} />
           <Bouton genre="lien" titre={t("commun.reessayer")} onPress={recharger} enCours={recharge} />
         </>
+      )}
+      {(identite === "absente" || identite === "rejetee") && (
+        <LigneMenu
+          nom={t(identite === "absente" ? "accueil.identite" : "accueil.identite.rejetee")}
+          onPress={() => router.push("/documents")}
+        />
       )}
       {pieces.data && (
         <View>

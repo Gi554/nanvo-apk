@@ -102,3 +102,15 @@ it("retrouve la session à l'ouverture, et repart à zéro si elle est illisible
   expect(useJetons.getState()).toMatchObject({ etat: "anonyme", jetons: null });
   expect(mockCoffre.size).toBe(0);
 });
+
+it("laisse fetch écrire le type d'un formulaire avec photo", async () => {
+  let recu: RequestInit | undefined;
+  globalThis.fetch = (async (_: string, options: RequestInit) => {
+    recu = options;
+    return { status: 200, ok: true, text: async () => '{"ok":true}' };
+  }) as unknown as typeof fetch;
+  const corps = new FormData();
+  await appeler("/photo/", { schema, methode: "POST", corps });
+  expect(recu?.body).toBe(corps);
+  expect(recu?.headers).not.toHaveProperty("Content-Type");
+});
