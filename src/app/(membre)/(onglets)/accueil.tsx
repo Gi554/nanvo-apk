@@ -89,6 +89,9 @@ export default function Accueil() {
               onSuivre={() => router.push({ pathname: "/paiement/[id]", params: { id: piece.id } })}
             />
           ))}
+          {pieces.data.length > 0 && (
+            <LigneMenu nom={t("accueil.historique")} onPress={() => router.push("/historique")} />
+          )}
         </View>
       )}
     </EcranOnglet>

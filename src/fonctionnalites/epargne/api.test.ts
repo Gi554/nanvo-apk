@@ -1,6 +1,7 @@
 import { appeler } from "@/coeur/client";
 
-import { lireEpargne, lirePieces } from "./api";
+import { lireEpargne, lireHistorique, lirePieces } from "./api";
+import { parMois, sansDoublon } from "./parMois";
 
 jest.mock("@/coeur/client", () => ({ appeler: jest.fn() }));
 
@@ -39,4 +40,23 @@ it.each([
 it("reconnaît l'épargne personnelle", async () => {
   repondre({ results: [{ ...cotisation, tontine_nom: "[sys:pension] 42" }] });
   expect((await lirePieces())[0]?.tontine).toBeNull();
+});
+
+it("sait s'il reste des pièces plus anciennes", async () => {
+  repondre({ next: "https://serveur.test/?page=3", results: [cotisation] });
+  expect((await lireHistorique(2)).suite).toBe(3);
+  repondre({ next: null, results: [] });
+  expect((await lireHistorique(3)).suite).toBeNull();
+});
+
+it("range par mois, sans répéter une pièce arrivée sur deux pages", async () => {
+  repondre({
+    next: null,
+    results: [
+      { ...cotisation, id: 3 }, { ...cotisation, id: 2 }, { ...cotisation, id: 1, date_echeance: "2026-11-30" },
+    ],
+  });
+  const { pieces } = await lireHistorique(1);
+  const groupes = parMois(sansDoublon([pieces.slice(0, 2), pieces.slice(1)]));
+  expect(groupes.map((x) => [x.mois, x.pieces.map((piece) => piece.id)])).toEqual([["2026-12", [3, 2]], ["2026-11", [1]]]);
 });
