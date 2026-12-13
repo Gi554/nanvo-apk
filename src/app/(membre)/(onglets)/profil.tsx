@@ -88,6 +88,8 @@ export default function Profil() {
           </View>
           <Bouton titre={t("profil.modifier")} onPress={() => router.push("/modifier-profil")} />
           <View>
+            <LigneMenu nom={t("retraite.titre")} onPress={() => router.push("/retraite")} />
+            <LigneMenu nom={t("attestations.titre")} onPress={() => router.push("/attestations")} />
             <LigneMenu
               nom={t("documents.titre")}
               valeur={documents.data && t(`documents.${documents.data.etat}`)}
