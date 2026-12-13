@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 
@@ -14,6 +14,7 @@ import {
   useDemanderRetrait,
   useRetraits,
 } from "@/fonctionnalites/retrait/hooks";
+import { useObjectifs } from "@/fonctionnalites/objectif/hooks";
 import { useProfil } from "@/fonctionnalites/session/hooks";
 import { Bouton } from "@/ui/Bouton";
 import { Champ } from "@/ui/Champ";
@@ -32,8 +33,12 @@ function messageRetrait(erreur: Error): string {
 }
 
 export default function Retirer() {
+  const parametres = useLocalSearchParams<{ objectif?: string }>();
+  const objectif = Number(parametres.objectif) || null;
+  const { data: objectifs } = useObjectifs();
+  const nom = objectifs?.find((x) => x.id === objectif)?.nom;
   const profil = useProfil();
-  const conditions = useConditions();
+  const conditions = useConditions(objectif);
   const retraits = useRetraits();
   const calcul = useCalculer();
   const { demander, enCours, erreur } = useDemanderRetrait();
@@ -77,6 +82,7 @@ export default function Retirer() {
           <GrandMontant montant={recu} couleur="nuit" />
         </View>
         <View>
+          {nom && <Ligne nom={t("objectif.titre")} valeur={nom} />}
           <Ligne nom={t("retirer.sort")} valeur={ecrireMontant(montant)} />
           {retenue > 0 && (
             <Ligne nom={`${t("retirer.retenue")} (${calcul.data.taux} %)`} valeur={ecrireMontant(retenue)} />
@@ -94,7 +100,7 @@ export default function Retirer() {
         <Bouton
           titre={t("retirer.bouton")}
           enCours={enCours}
-          onPress={() => demander(montant, { onSuccess: () => router.replace("/retraits") })}
+          onPress={() => demander({ montant, objectif }, { onSuccess: () => router.replace("/retraits") })}
         />
       </EcranFormulaire>
     );
@@ -119,9 +125,13 @@ export default function Retirer() {
         </View>
       )}
       <View>
+        {nom && <Texte genre="fort">{nom}</Texte>}
         <Texte>{t("retirer.disponible")}</Texte>
         <GrandMontant montant={solde} couleur="nuit" />
       </View>
+      {objectif === null && objectifs?.some((x) => x.solde > 0) && (
+        <Message genre="info" texte={t("retirer.horsObjectifs")} />
+      )}
       {!possible && <Message genre="info" texte={`${t("retirer.minimum")} ${ecrireMontant(minimum)}.`} />}
       {possible && !reseau && (
         <>
@@ -152,7 +162,7 @@ export default function Retirer() {
             enCours={calcul.isPending}
             onPress={() => {
               setEssaye(true);
-              if (!faute && !calcul.isPending) calcul.mutate(lireMontant(chiffres));
+              if (!faute && !calcul.isPending) calcul.mutate({ montant: lireMontant(chiffres), objectif });
             }}
           />
         </>

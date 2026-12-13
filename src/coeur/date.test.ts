@@ -1,4 +1,4 @@
-import { ecrireDate, ecrireMois, lireNaissance, mettreEnDate } from "./date";
+import { decalerMois, ecrireDate, ecrireMois, lireNaissance, mettreEnDate } from "./date";
 
 const maintenant = new Date("2026-12-13T10:00:00Z");
 
@@ -29,3 +29,10 @@ it("écrit les dates en toutes lettres", () => {
   expect(ecrireDate("1990-08-01")).toBe("1er août 1990");
   expect(ecrireMois("2026-12-13T10:00:00+01:00")).toBe("décembre 2026");
 });
+
+it.each([
+  ["2026-12-13", 1, "2027-01-13"],
+  ["2027-01-31", 1, "2027-02-28"],
+  ["2026-12-31", 14, "2028-02-29"],
+  ["2026-08-31", 12, "2027-08-31"],
+])("%s plus %i mois donne %s", (jour, nombre, attendu) => expect(decalerMois(jour, nombre)).toBe(attendu));

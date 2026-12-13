@@ -39,6 +39,13 @@ export function decalerJour(jour: string, nombre: number): string {
   return date.toISOString().slice(0, 10);
 }
 
+/** « 2027-01-31 » et 1 donnent « 2027-02-28 » : jamais un jour qui n'existe pas. */
+export function decalerMois(jour: string, nombre: number): string {
+  const [annee = 0, mois = 1, numero = 1] = jour.split("-").map(Number);
+  const dernier = new Date(Date.UTC(annee, mois + nombre, 0)).getUTCDate();
+  return new Date(Date.UTC(annee, mois - 1 + nombre, Math.min(numero, dernier))).toISOString().slice(0, 10);
+}
+
 /** Ajoute les barres pendant la saisie : « 0503 » devient « 05/03 ». */
 export function mettreEnDate(saisie: string): string {
   const chiffres = saisie.replace(/\D/g, "").slice(0, 8);
