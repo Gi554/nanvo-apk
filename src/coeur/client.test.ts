@@ -114,3 +114,15 @@ it("laisse fetch écrire le type d'un formulaire avec photo", async () => {
   expect(recu?.body).toBe(corps);
   expect(recu?.headers).not.toHaveProperty("Content-Type");
 });
+
+it("rend un fichier tel quel, même après un jeton renouvelé", async () => {
+  const pdf = new Uint8Array([37, 80, 68, 70]);
+  globalThis.fetch = (async (url: string, options: RequestInit) => {
+    if (url.endsWith("/auth/token/refresh/")) {
+      return { status: 200, ok: true, text: async () => JSON.stringify(neufs) };
+    }
+    const frais = (options.headers as Record<string, string>).Authorization === "Bearer acces-2";
+    return { status: frais ? 200 : 401, ok: frais, text: async () => "", arrayBuffer: async () => pdf.buffer };
+  }) as unknown as typeof fetch;
+  expect(await appeler("/fichier/", { schema: z.instanceof(Uint8Array), brut: true })).toEqual(pdf);
+});

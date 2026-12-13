@@ -23,6 +23,17 @@ export const schemaMontant = z.union([z.string(), z.number()]).transform((valeur
   }
 });
 
+/**
+ * Montant calculé avec des intérêts, que le serveur envoie avec des centimes.
+ * Arrondi en dessous, pour ne jamais annoncer plus. À réserver aux estimations :
+ * un paiement ou un solde passe toujours par `schemaMontant`.
+ */
+export const schemaMontantEstime = z
+  .union([z.string(), z.number()])
+  .transform((valeur) => (String(valeur).trim() === "" ? NaN : Math.floor(Number(valeur))))
+  .refine(Number.isSafeInteger, "Montant illisible")
+  .transform((valeur) => valeur as Montant);
+
 /** « 182 500 », avec des espaces qui ne se coupent pas en fin de ligne. */
 export function ecrireChiffres(montant: Montant): string {
   const chiffres = String(Math.abs(montant)).replace(/\B(?=(\d{3})+$)/g, "\u00a0");
