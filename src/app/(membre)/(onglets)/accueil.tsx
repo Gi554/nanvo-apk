@@ -13,10 +13,13 @@ import { ArcheEpargne } from "@/fonctionnalites/epargne/ArcheEpargne";
 import { useEpargne, usePieces } from "@/fonctionnalites/epargne/hooks";
 import { LignePiece } from "@/fonctionnalites/epargne/LignePiece";
 import { ecrireSemaine, MaSemaine } from "@/fonctionnalites/epargne/MaSemaine";
+import { CartePremiersPas } from "@/fonctionnalites/epargne/CartePremiersPas";
+import { premiersPas } from "@/fonctionnalites/epargne/premiersPas";
 import { prochainPalier } from "@/fonctionnalites/epargne/progres";
 import { useDocuments } from "@/fonctionnalites/identite/hooks";
 import { useObjectifs } from "@/fonctionnalites/objectif/hooks";
 import { MesObjectifs } from "@/fonctionnalites/objectif/MesObjectifs";
+import { useRappel } from "@/fonctionnalites/rappel/hooks";
 import { useProfil } from "@/fonctionnalites/session/hooks";
 import { CarteTontine } from "@/fonctionnalites/tontine/CarteTontine";
 import { useTontines } from "@/fonctionnalites/tontine/hooks";
@@ -52,6 +55,7 @@ export default function Accueil() {
   const objectifs = useObjectifs();
   const tontines = useTontines();
   const documents = useDocuments();
+  const rappel = useRappel();
 
   // L'entrée animée attend que le verrou s'ouvre, sinon elle se jouerait derrière lui.
   const ouvert = useVerrou((s) => s.etat === "ouvert");
@@ -76,6 +80,12 @@ export default function Accueil() {
     phrases.push(`${t("accueil.encore")} ${ecrireMontant(reste)} ${t("accueil.avant")} ${ecrireMontant(but)}.`);
   }
   if (solde && pieces.data) phrases.push(`${t("accueil.cetteSemaine")} ${ecrireSemaine(pieces.data)}.`);
+
+  // Rien tant que tout n'est pas lu : la carte ne doit pas s'afficher puis disparaître.
+  const pas =
+    pieces.data && objectifs.data !== undefined && rappel.data !== undefined
+      ? premiersPas({ pieces: pieces.data, objectifs: objectifs.data?.length ?? null, rappel: rappel.data !== null })
+      : null;
 
   const arche = Math.min(width - espaces.l * 2, 380);
   const echelle = arche / 312;
@@ -119,6 +129,11 @@ export default function Accueil() {
           <Raccourci dessin="retraite" nom={t("accueil.retraite")} onPress={() => router.push("/retraite")} />
           <Raccourci dessin="historique" nom={t("accueil.historique")} onPress={() => router.push("/historique")} />
         </Animated.View>
+        {pas && (
+          <Animated.View entering={arrivee(1)}>
+            <CartePremiersPas pas={pas} />
+          </Animated.View>
+        )}
         {objectifs.data && (
           <Animated.View entering={arrivee(1)}>
             <MesObjectifs objectifs={objectifs.data} />
