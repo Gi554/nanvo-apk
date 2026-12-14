@@ -1,4 +1,5 @@
 import { act, fireEvent, waitFor } from "@testing-library/react-native";
+import { router } from "expo-router";
 import { renderRouter } from "expo-router/testing-library";
 import { Text } from "react-native";
 
@@ -97,6 +98,23 @@ it("ouvre l'accueil après la connexion", async () => {
   expect(app.getPathname()).toBe("/connexion");
   await act(async () => useJetons.setState({ etat: "connecte", jetons }));
   await waitFor(() => expect(app.getPathname()).toBe("/accueil"));
+});
+
+it("garde le menu sur les autres écrans, et il ramène aux onglets", async () => {
+  mockCoffre.set("nanvo.jetons", JSON.stringify(jetons));
+  const app = await ouvrir("/");
+  await waitFor(() => expect(app.getPathname()).toBe("/accueil"));
+  await act(async () => router.push("/retirer"));
+  await act(async () => router.push("/retraits"));
+  expect(app.getPathname()).toBe("/retraits");
+  await fireEvent.press(app.getByRole("tab", { name: "Tontines" }));
+  await waitFor(() => expect(app.getPathname()).toBe("/tontines"));
+  // Les écrans du dessus sont bien fermés, pas seulement cachés.
+  expect(app.queryByText("retraits")).toBeNull();
+  await act(async () => router.push("/tontine/5"));
+  expect(app.getByRole("tab", { name: "Tontines" }).props.accessibilityState).toMatchObject({ selected: true });
+  await fireEvent.press(app.getByRole("tab", { name: "Tontines" }));
+  await waitFor(() => expect(app.getPathname()).toBe("/tontines"));
 });
 
 it("ne montre aucun écran de membre sans session", async () => {
