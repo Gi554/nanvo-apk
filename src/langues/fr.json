@@ -253,6 +253,7 @@
   "ordre.rang": "reçoit au tour",
   "ordre.enregistrer": "Enregistrer l’ordre",
   "ordre.incomplet": "Donnez un tour à chaque membre.",
+  "demarrer.identite": "Pour démarrer, chaque membre doit avoir une pièce d’identité vérifiée par Nanvo. Il manque encore :",
   "demarrer.bouton": "Démarrer la tontine",
   "demarrer.question": "Le premier tour commence tout de suite et chacun doit payer sa part. Après, plus personne ne peut entrer ni sortir, et l’ordre ne change plus.",
   "demarrer.oui": "Oui, démarrer",
