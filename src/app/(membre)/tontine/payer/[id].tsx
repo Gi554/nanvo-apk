@@ -9,6 +9,7 @@ import { ecrireTelephone } from "@/coeur/telephone";
 import { t } from "@/coeur/textes";
 import { PaiementIncertain, RESEAUX, type Reseau } from "@/fonctionnalites/cotisation/api";
 import { usePayerPart } from "@/fonctionnalites/cotisation/hooks";
+import { AvecPieceEnvoyee } from "@/fonctionnalites/identite/PieceRequise";
 import type { Profil } from "@/fonctionnalites/session/api";
 import { useProfil } from "@/fonctionnalites/session/hooks";
 import { tourAPayer, type Tontine, type Tour } from "@/fonctionnalites/tontine/api";
@@ -95,5 +96,10 @@ function Payer({ id }: { id: number }) {
 
 export default function EcranPayer() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  return /^\d+$/.test(id) ? <Payer id={Number(id)} /> : <Redirect href="/tontines" />;
+  if (!/^\d+$/.test(id)) return <Redirect href="/tontines" />;
+  return (
+    <AvecPieceEnvoyee titre={t("part.titre")}>
+      <Payer id={Number(id)} />
+    </AvecPieceEnvoyee>
+  );
 }

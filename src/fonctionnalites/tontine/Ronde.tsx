@@ -5,6 +5,8 @@ import { ecrirePeriode } from "@/coeur/date";
 import { ecrireMontant } from "@/coeur/montant";
 import { t } from "@/coeur/textes";
 import { usePaiementEnAttente } from "@/fonctionnalites/cotisation/hooks";
+import { useDocuments } from "@/fonctionnalites/identite/hooks";
+import { PieceRequise } from "@/fonctionnalites/identite/PieceRequise";
 import { Bouton } from "@/ui/Bouton";
 import { Message } from "@/ui/Message";
 import { Panne } from "@/ui/Panne";
@@ -50,6 +52,12 @@ function MaPart({ tontine, tours }: { tontine: Tontine; tours: Tour[] }) {
   );
 }
 
+/** Ma cagnotte est complète, mais elle attend que ma pièce d'identité soit validée. */
+function CagnotteRetenue() {
+  const etat = useDocuments().data?.etat;
+  return etat && etat !== "validee" && <PieceRequise manque={etat} pour="sortir" />;
+}
+
 export function Ronde({ tontine, moi }: { tontine: Tontine; moi: number | undefined }) {
   const { data: tours, error, isFetching, refetch } = useTours(tontine.id);
   const courant = tours?.find((tour) => tour.enCours);
@@ -85,6 +93,7 @@ export function Ronde({ tontine, moi }: { tontine: Tontine; moi: number | undefi
           </View>
         </View>
       )}
+      {tours?.some((tour) => tour.prete && tour.recoit.id === moi) && <CagnotteRetenue />}
       {tours && tontine.etat === "enCours" && <MaPart tontine={tontine} tours={tours} />}
       {tours && (
         <View>

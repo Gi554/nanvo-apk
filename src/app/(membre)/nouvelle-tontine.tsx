@@ -5,6 +5,7 @@ import { ErreurApi, messageErreur } from "@/coeur/erreurs";
 import { lireMontant } from "@/coeur/montant";
 import { t } from "@/coeur/textes";
 import { MONTANT_MINIMUM } from "@/fonctionnalites/cotisation/api";
+import { AvecPieceEnvoyee } from "@/fonctionnalites/identite/PieceRequise";
 import { FREQUENCES, type Frequence } from "@/fonctionnalites/tontine/api";
 import { useCreerTontine } from "@/fonctionnalites/tontine/hooks";
 import { Bouton } from "@/ui/Bouton";
@@ -16,7 +17,7 @@ import { Texte } from "@/ui/Texte";
 
 const OPTIONS = FREQUENCES.map((valeur) => ({ valeur, texte: t(`frequence.${valeur}`) }));
 
-export default function NouvelleTontine() {
+function Formulaire() {
   const [nom, setNom] = useState("");
   const [chiffres, setChiffres] = useState("");
   const [frequence, setFrequence] = useState<Frequence | null>(null);
@@ -59,5 +60,13 @@ export default function NouvelleTontine() {
       {creer.isError && <Message genre="erreur" texte={perdue ? t("creer.incertain") : messageErreur(creer.error)} />}
       <Bouton titre={t("tontines.creer")} onPress={envoyer} enCours={creer.isPending} />
     </EcranFormulaire>
+  );
+}
+
+export default function NouvelleTontine() {
+  return (
+    <AvecPieceEnvoyee titre={t("creer.titre")}>
+      <Formulaire />
+    </AvecPieceEnvoyee>
   );
 }

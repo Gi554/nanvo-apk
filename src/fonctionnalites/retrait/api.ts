@@ -4,18 +4,23 @@ import { appeler } from "@/coeur/client";
 import { ErreurApi } from "@/coeur/erreurs";
 import { schemaMontant, type Montant } from "@/coeur/montant";
 
+const MANQUES = { identite_absente: "absente", identite_rejetee: "rejetee", identite_attente: "attente" } as const;
+
 const schemaConditions = z
   .object({
     taux_penalite: z.coerce.number().min(0).max(100),
     age_retraite: z.number().int(),
     minimum: schemaMontant,
     solde_retirable: schemaMontant,
+    // Absent tant que le serveur ne demande pas la pièce d'identité pour retirer.
+    identite: z.enum(["identite_absente", "identite_rejetee", "identite_attente"]).nullish(),
   })
   .transform((x) => ({
     taux: x.taux_penalite,
     ageRetraite: x.age_retraite,
     minimum: x.minimum,
     solde: x.solde_retirable,
+    manque: x.identite ? MANQUES[x.identite] : null,
   }));
 
 const schemaCalcul = z

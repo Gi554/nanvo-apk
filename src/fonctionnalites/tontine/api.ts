@@ -152,6 +152,8 @@ const schemaTour = z
     },
     debut: x.date_echeance,
     etat: ETATS_TOUR[x.statut],
+    /** Cagnotte complète, pas encore envoyée. */
+    prete: x.statut === "pret",
     enCours: x.est_en_cours,
     attendues: x.nb_cotisations_attendues,
     payees: x.nb_cotisations_validees,
