@@ -158,11 +158,7 @@ export default function Accueil() {
               {t("accueil.pieces")}
             </Texte>
             {pieces.data.slice(0, DERNIERES).map((piece) => (
-              <LignePiece
-                key={piece.id}
-                piece={piece}
-                onSuivre={() => router.push({ pathname: "/paiement/[id]", params: { id: piece.id } })}
-              />
+              <LignePiece key={piece.id} piece={piece} />
             ))}
           </Animated.View>
         )}

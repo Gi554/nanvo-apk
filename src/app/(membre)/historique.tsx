@@ -36,11 +36,7 @@ export default function Historique() {
             {ecrireMois(`${mois}-01`)}
           </Texte>
           {pieces.map((piece) => (
-            <LignePiece
-              key={piece.id}
-              piece={piece}
-              onSuivre={() => router.push({ pathname: "/paiement/[id]", params: { id: piece.id } })}
-            />
+            <LignePiece key={piece.id} piece={piece} />
           ))}
         </View>
       ))}

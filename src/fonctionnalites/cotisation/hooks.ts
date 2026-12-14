@@ -58,6 +58,10 @@ export function useSuivi(id: number) {
   return { ...suivi, long };
 }
 
+/** Un paiement de l'historique. Lu une fois : c'est `useSuivi` qui attend un résultat. */
+export const useRecu = (id: number | null) =>
+  useQuery({ queryKey: ["paiement", id], queryFn: () => api.lireSuivi(id ?? 0), enabled: id !== null });
+
 export const usePaiementEnAttente = (tontine: number, actif: boolean) =>
   useQuery({
     queryKey: ["epargne", "attente", tontine],

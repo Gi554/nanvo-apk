@@ -103,6 +103,7 @@ export default function Profil() {
               onPress={() => router.push("/documents")}
             />
             <LigneMenu nom={t("profil.motDePasse")} onPress={() => router.push("/mot-de-passe")} />
+            <LigneMenu nom={t("aide.titre")} onPress={() => router.push("/aide")} />
           </View>
         </>
       )}

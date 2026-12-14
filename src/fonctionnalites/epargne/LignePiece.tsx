@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { ecrireJour } from "@/coeur/date";
@@ -10,17 +11,17 @@ import type { EtatPiece, Piece } from "./api";
 
 const FOND: Record<EtatPiece, Couleur> = { posee: "mais", attente: "ciel", ratee: "dragee", due: "coton" };
 
-type Props = { piece: Piece; onSuivre: () => void };
-
-/** Une pièce en attente s'ouvre : le membre reprend le suivi là où il l'avait laissé. */
-export function LignePiece({ piece, onSuivre }: Props) {
-  const enAttente = piece.etat === "attente";
+/** Une pièce en attente ouvre son suivi, une autre son reçu. Une part encore à payer n'a rien à montrer. */
+export function LignePiece({ piece }: { piece: Piece }) {
+  const ouvrable = piece.etat !== "due";
   return (
     <Pressable
       accessible
-      accessibilityRole={enAttente ? "button" : undefined}
-      disabled={!enAttente}
-      onPress={onSuivre}
+      accessibilityRole={ouvrable ? "button" : undefined}
+      disabled={!ouvrable}
+      onPress={() =>
+        router.push({ pathname: piece.etat === "attente" ? "/paiement/[id]" : "/piece/[id]", params: { id: piece.id } })
+      }
       style={styles.ligne}
     >
       <View style={[styles.piece, { backgroundColor: couleurs[FOND[piece.etat]] }]} />
