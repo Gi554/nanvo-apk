@@ -9,6 +9,7 @@ import { useSuivi } from "@/fonctionnalites/cotisation/hooks";
 import { AfiFete } from "@/ui/AfiFete";
 import { ArcheEtPiece } from "@/ui/ArcheEtPiece";
 import { Bouton } from "@/ui/Bouton";
+import { DossouPatiente } from "@/ui/DossouPatiente";
 import { GrandMontant } from "@/ui/GrandMontant";
 import { Message } from "@/ui/Message";
 import { Personnage } from "@/ui/Personnage";
@@ -50,15 +51,12 @@ function Suivi({ id }: { id: number }) {
         {/* La fête attend le oui du serveur : jamais pendant l'attente. */}
         {etat === "reussi" ? (
           <AfiFete />
+        ) : etat === "attente" ? (
+          <DossouPatiente />
         ) : (
           <View style={styles.scene}>
             <ArcheEtPiece taille={120} arche="nuit" piece="bissap" />
-            <Personnage
-              key={etat}
-              nom={etat === "attente" ? "rachidatou-neutre" : "senan-inquiet"}
-              largeur={140}
-              seLeve
-            />
+            <Personnage nom="senan-inquiet" largeur={140} seLeve />
           </View>
         )}
         <View accessibilityLiveRegion="polite" style={styles.textes}>
