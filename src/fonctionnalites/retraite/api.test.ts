@@ -16,7 +16,7 @@ const estimation = {
 it("arrondit les estimations en dessous, jamais au-dessus", async () => {
   repondre(estimation);
   expect(await lireEstimation()).toEqual({
-    age: 60, annees: 24, parMois: 4999, rendement: 6, capital: 3104877, revenu: 21987, duree: 20,
+    age: 60, annees: 24, actuel: 12731, parMois: 4999, rendement: 6, capital: 3104877, revenu: 21987, duree: 20,
   });
 });
 

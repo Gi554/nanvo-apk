@@ -8,6 +8,7 @@ const schemaEstimation = z
     age_retraite: z.number().int(),
     annees_avant_retraite: z.number().int(),
     cotisation_mensuelle_moyenne: schemaMontantEstime,
+    capital_actuel: schemaMontantEstime,
     taux_rendement_annuel: z.coerce.number(),
     capital_estime_a_la_retraite: schemaMontantEstime,
     revenu_mensuel_estime_a_la_retraite: schemaMontantEstime,
@@ -16,6 +17,8 @@ const schemaEstimation = z
   .transform((x) => ({
     age: x.age_retraite,
     annees: x.annees_avant_retraite,
+    /** Épargne d'aujourd'hui avec les intérêts estimés : sert au calcul, ne s'affiche pas comme un solde. */
+    actuel: x.capital_actuel,
     parMois: x.cotisation_mensuelle_moyenne,
     /** En pourcentage, arrondi au dixième : 0.06 devient 6. */
     rendement: Math.round(x.taux_rendement_annuel * 1000) / 10,
@@ -23,6 +26,8 @@ const schemaEstimation = z
     revenu: x.revenu_mensuel_estime_a_la_retraite,
     duree: x.duree_versement_annees,
   }));
+
+export type Estimation = z.infer<typeof schemaEstimation>;
 
 export const lireEstimation = () => appeler("/epargne/projection-retraite/", { schema: schemaEstimation });
 
