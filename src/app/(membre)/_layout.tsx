@@ -15,6 +15,7 @@ export default function Groupe() {
       <Stack.Screen name="paiement/[id]" />
       <Stack.Screen name="nouvel-objectif" />
       <Stack.Screen name="objectif/[id]" />
+      <Stack.Screen name="objectif/modifier/[id]" />
       <Stack.Screen name="nouvelle-tontine" />
       <Stack.Screen name="rejoindre" />
       <Stack.Screen name="tontine/[id]" />

@@ -11,6 +11,7 @@ export const useObjectifs = () => useQuery({ queryKey: ["epargne", "objectifs"],
 const relire = () => requetes.invalidateQueries({ queryKey: ["epargne"] });
 
 export const useCreerObjectif = () => useMutation({ mutationFn: api.creerObjectif, onSettled: relire });
+export const useModifierObjectif = () => useMutation({ mutationFn: api.modifierObjectif, onSettled: relire });
 export const useSupprimerObjectif = () => useMutation({ mutationFn: api.supprimerObjectif, onSettled: relire });
 export const useFermerCoffre = () => useMutation({ mutationFn: api.fermerCoffre, onSettled: relire });
 export const useOuvrirCoffre = () => useMutation({ mutationFn: api.ouvrirCoffre, onSettled: relire });

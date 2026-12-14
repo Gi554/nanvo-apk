@@ -374,6 +374,8 @@
   "objectif.parJour": "par jour pour y arriver à temps.",
   "objectif.retirer": "Retirer de cet objectif",
   "objectif.introuvable": "Cet objectif n’existe plus.",
+  "objectif.modifier": "Modifier l’objectif",
+  "objectif.enregistrer": "Enregistrer",
   "objectif.supprimer": "Supprimer cet objectif",
   "objectif.supprimer.question": "L’argent de cet objectif revient dans votre épargne. Rien n’est perdu.",
   "objectif.supprimer.oui": "Oui, supprimer",
