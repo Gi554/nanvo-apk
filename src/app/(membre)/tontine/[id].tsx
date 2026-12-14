@@ -11,6 +11,7 @@ import { useFermerTontine, useQuitterTontine, useTontine } from "@/fonctionnalit
 import { Invitation } from "@/fonctionnalites/tontine/Invitation";
 import { ListeMembres } from "@/fonctionnalites/tontine/ListeMembres";
 import { Preparation } from "@/fonctionnalites/tontine/Preparation";
+import { RetirerMembre } from "@/fonctionnalites/tontine/RetirerMembre";
 import { Ronde } from "@/fonctionnalites/tontine/Ronde";
 import { Bouton } from "@/ui/Bouton";
 import { Confirmer } from "@/ui/Confirmer";
@@ -41,10 +42,17 @@ function Contenu({ tontine }: { tontine: Tontine }) {
         <Ligne nom={t("tontine.part")} valeur={ecrireMontant(tontine.part)} />
         <Ligne nom={t("tontine.rythme")} valeur={t(`frequence.${tontine.frequence}`)} />
         {tontine.nombre > 1 && <Ligne nom={t("tontine.cagnotte")} valeur={ecrireMontant(tontine.cagnotte)} />}
+        {tontine.commission > 0 && (
+          <Ligne
+            nom={t("tontine.commission")}
+            valeur={`${String(tontine.commission).replace(".", ",")} % ${t("tontine.commission.fin")}`}
+          />
+        )}
       </View>
       <Demandes tontine={tontine} />
       {tontine.code && <Invitation id={tontine.id} nom={tontine.nom} code={tontine.code} />}
       {preparation && <ListeMembres membres={tontine.membres} moi={moi} />}
+      {preparation && jOrganise && <RetirerMembre tontine={tontine} />}
       {preparation && moi !== undefined && <Preparation tontine={tontine} jOrganise={jOrganise} />}
       {erreur && <Message genre="erreur" texte={messageErreur(erreur)} />}
       {preparation && moi !== undefined && !jOrganise && (

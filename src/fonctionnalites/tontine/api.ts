@@ -68,8 +68,16 @@ const schemaTontine = tontineBrute
     // Donnés seulement à la personne qui organise, avant le démarrage.
     code_invitation: z.string().nullish(),
     demandes: z.array(schemaPersonne).default([]),
+    taux_commission: z.coerce.number().min(0).max(100).default(0),
   })
-  .transform((x) => ({ ...lireResume(x), membres: x.membres, code: x.code_invitation ?? null, demandes: x.demandes }));
+  .transform((x) => ({
+    ...lireResume(x),
+    membres: x.membres,
+    code: x.code_invitation ?? null,
+    demandes: x.demandes,
+    /** Part que Nanvo garde sur chaque cagnotte, en %. Figée au démarrage. */
+    commission: x.taux_commission,
+  }));
 
 export type ResumeTontine = z.infer<typeof schemaResume>;
 export type Tontine = z.infer<typeof schemaTontine>;
@@ -183,3 +191,7 @@ export const repondreDemande = ({ tontine, membre, accepter }: { tontine: number
 
 export const changerCode = (id: number) =>
   appeler(`/tontines/${id}/code/`, { methode: "POST", schema: schemaTontine });
+
+/** Seulement avant le démarrage. La personne pourra redemander à entrer. */
+export const retirerMembre = ({ tontine, membre }: { tontine: number; membre: number }) =>
+  appeler(`/tontines/${tontine}/membres/${membre}/retirer/`, { methode: "POST", schema: schemaTontine });
