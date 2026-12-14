@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { messageErreur } from "@/coeur/erreurs";
 import { t } from "@/coeur/textes";
 import { useSuivi } from "@/fonctionnalites/cotisation/hooks";
+import { AfiFete } from "@/ui/AfiFete";
 import { ArcheEtPiece } from "@/ui/ArcheEtPiece";
 import { Bouton } from "@/ui/Bouton";
 import { GrandMontant } from "@/ui/GrandMontant";
@@ -25,11 +26,6 @@ function Suivi({ id }: { id: number }) {
   const quoi = tontine === null ? "piece" : "part";
 
   const fond = { attente: "mais", reussi: "bissap", echoue: "dragee" } as const;
-  const personnage = {
-    attente: "rachidatou-neutre",
-    reussi: "mama-adjo-sourire",
-    echoue: "senan-inquiet",
-  } as const;
   const encre = etat === "reussi" ? "coton" : "nuit";
   const titre = etat === "attente" ? t("paiement.attente.titre") : t(`paiement.${etat}.${quoi}`);
   const texte = {
@@ -51,15 +47,20 @@ function Suivi({ id }: { id: number }) {
     >
       <StatusBar style={etat === "reussi" ? "light" : "dark"} />
       <View style={styles.haut}>
-        <View style={styles.scene}>
-          <ArcheEtPiece
-            taille={120}
-            posee={etat === "reussi"}
-            arche={etat === "reussi" ? "coton" : "nuit"}
-            piece={etat === "reussi" ? "mais" : "bissap"}
-          />
-          <Personnage key={etat} nom={personnage[etat]} largeur={140} seLeve />
-        </View>
+        {/* La fête attend le oui du serveur : jamais pendant l'attente. */}
+        {etat === "reussi" ? (
+          <AfiFete />
+        ) : (
+          <View style={styles.scene}>
+            <ArcheEtPiece taille={120} arche="nuit" piece="bissap" />
+            <Personnage
+              key={etat}
+              nom={etat === "attente" ? "rachidatou-neutre" : "senan-inquiet"}
+              largeur={140}
+              seLeve
+            />
+          </View>
+        )}
         <View accessibilityLiveRegion="polite" style={styles.textes}>
           <Texte genre="titre" couleur={encre} style={styles.titre}>
             {titre}
