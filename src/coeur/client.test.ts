@@ -12,7 +12,7 @@ jest.mock("expo-secure-store", () => ({
 jest.mock("./config", () => ({ SERVEUR: "https://serveur.test" }));
 
 type Reponse = [statut: number, corps: unknown];
-type Demande = { chemin: string; acces: string | undefined; cle: string | undefined; corps: Record<string, unknown> | undefined };
+type Demande = { chemin: string; client: string | undefined; acces: string | undefined; cle: string | undefined; corps: Record<string, unknown> | undefined };
 
 let demandes: Demande[];
 function serveur(repondre: (d: Demande) => Reponse | Promise<Reponse>) {
@@ -23,6 +23,7 @@ function serveur(repondre: (d: Demande) => Reponse | Promise<Reponse>) {
       chemin: url.replace("https://serveur.test", ""),
       acces: entetes.Authorization?.replace("Bearer ", ""),
       cle: entetes["Idempotency-Key"],
+      client: entetes["X-Nanvo-Client"],
       corps: options.body ? JSON.parse(options.body as string) : undefined,
     };
     demandes.push(demande);
@@ -49,6 +50,12 @@ it("ne renouvelle qu'une fois quand plusieurs demandes échouent ensemble, et ga
   expect(renouvellements()).toHaveLength(1);
   expect(renouvellements()[0]?.corps).toEqual({ refresh: "refresh-1" });
   expect(JSON.parse(mockCoffre.get("nanvo.jetons") ?? "")).toEqual(neufs);
+});
+
+it("se présente comme l'application, pour garder la session 30 jours", async () => {
+  serveur(() => [200, { ok: true }]);
+  await appeler("/auth/login/", { schema, methode: "POST", connecte: false });
+  expect(demandes[0]?.client).toBe("android");
 });
 
 it("garde la même clé d'envoi quand la demande repart après un renouvellement", async () => {
