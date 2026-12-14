@@ -10,7 +10,7 @@ Reste à faire : l'essayer avec la sandbox de FeexPay avant la production.
 **2. Corrigé sur le serveur de test (PR 49) : avec l'en-tête `Idempotency-Key`, un envoi répété ne crée qu'une pièce ou qu'un retrait.**
 L'appli l'envoie. Reste à faire : l'ajouter au site.
 
-**3. Corrigé sur le serveur de test (PR 42) : un retrait demande un code à 4 chiffres.** Voir le dernier point pour le site.
+**3. Corrigé sur le serveur de test (PR 42) : un retrait demande un code à 4 chiffres.** Voir le point 22 pour le site.
 
 **4. L'attestation dit que l'épargne est « bloquée ».** Voir le point 20.
 
@@ -73,9 +73,9 @@ Elle montre maintenant l'épargne sans intérêts, et à part l'argent fermé au
 **21. Corrigé sur le serveur de test (PR 43) : le QR code ouvre une page de vérification.**
 Reste à faire : la servir sous une adresse `nanvo.app`, qui inspire plus confiance que celle de l'API.
 
-**22. Le site ne demande pas le code de retrait.**
-Le serveur de test le vérifie (PR 42). Un membre qui a choisi un code dans l'appli ne peut plus retirer depuis le site. Un membre sans code peut encore retirer sans rien prouver.
-À faire : demander le code sur le site, ou y enlever le retrait, puis mettre `RETRAIT_CODE_OBLIGATOIRE=True` sur le serveur.
+**22. Corrigé sur le serveur de test (nanvo_backend PR 63, nanvo-frontend PR 31) : le code de retrait est obligatoire.**
+Le site le demande, et le fait choisir à ceux qui n'en ont pas.
+En production : livrer le serveur, puis aussitôt le site. Vérifier que `RETRAIT_CODE_OBLIGATOIRE` n'est pas à `False` dans la configuration.
 
 ## Ajouté en corrigeant les envois d'argent
 
