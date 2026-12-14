@@ -91,10 +91,10 @@ const patienter = (duree: number) => new Promise((suite) => setTimeout(suite, du
 /**
  * Envoie une seule demande de retrait.
  *
- * Le serveur en crée une à chaque envoi. Si la réponse se perd, on cherche
+ * Le serveur en crée une par clé d'envoi. Si la réponse se perd, on cherche
  * celle qui n'existait pas avant, sans jamais la renvoyer.
  */
-export async function demanderRetrait({ montant, objectif, code }: DemandeSignee): Promise<void> {
+export async function demanderRetrait({ montant, objectif, code }: DemandeSignee, cle?: string): Promise<void> {
   // Si cette lecture échoue, rien n'est parti : l'erreur remonte telle quelle.
   const connus = new Set((await lireRetraits()).map((retrait) => retrait.id));
 
@@ -103,6 +103,7 @@ export async function demanderRetrait({ montant, objectif, code }: DemandeSignee
       methode: "POST",
       corps: { montant, ...(objectif !== null && { objectif }), ...(code !== null && { code }) },
       schema: schemaRetrait,
+      cle,
     });
     return;
   } catch (erreur) {

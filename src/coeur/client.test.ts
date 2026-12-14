@@ -12,7 +12,7 @@ jest.mock("expo-secure-store", () => ({
 jest.mock("./config", () => ({ SERVEUR: "https://serveur.test" }));
 
 type Reponse = [statut: number, corps: unknown];
-type Demande = { chemin: string; acces: string | undefined; corps: Record<string, unknown> | undefined };
+type Demande = { chemin: string; acces: string | undefined; cle: string | undefined; corps: Record<string, unknown> | undefined };
 
 let demandes: Demande[];
 function serveur(repondre: (d: Demande) => Reponse | Promise<Reponse>) {
@@ -22,6 +22,7 @@ function serveur(repondre: (d: Demande) => Reponse | Promise<Reponse>) {
     const demande: Demande = {
       chemin: url.replace("https://serveur.test", ""),
       acces: entetes.Authorization?.replace("Bearer ", ""),
+      cle: entetes["Idempotency-Key"],
       corps: options.body ? JSON.parse(options.body as string) : undefined,
     };
     demandes.push(demande);
@@ -48,6 +49,18 @@ it("ne renouvelle qu'une fois quand plusieurs demandes échouent ensemble, et ga
   expect(renouvellements()).toHaveLength(1);
   expect(renouvellements()[0]?.corps).toEqual({ refresh: "refresh-1" });
   expect(JSON.parse(mockCoffre.get("nanvo.jetons") ?? "")).toEqual(neufs);
+});
+
+it("garde la même clé d'envoi quand la demande repart après un renouvellement", async () => {
+  serveur(({ chemin, acces }) =>
+    chemin === "/auth/token/refresh/" ? [200, neufs] : acces === "acces-2" ? [200, { ok: true }] : [401, {}],
+  );
+  await appeler("/a/", { schema, methode: "POST", cle: "cle-1" });
+  expect(demandes.map(({ chemin, cle }) => [chemin, cle])).toEqual([
+    ["/a/", "cle-1"],
+    ["/auth/token/refresh/", undefined],
+    ["/a/", "cle-1"],
+  ]);
 });
 
 it("ferme la session si le serveur refuse de la renouveler", async () => {

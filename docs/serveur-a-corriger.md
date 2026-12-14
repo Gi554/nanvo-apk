@@ -4,13 +4,11 @@ Constaté en lisant le code de `nanvo_backend` (`main`, commit 9b4876d) le 13 d�
 
 ## Avant tout paiement réel
 
-**1. Un client peut être débité sans que sa cotisation soit enregistrée.**
-`cotisation_pension` et `tontine_cotiser` n'enregistrent la transaction qu'après la réponse de FeexPay. Si FeexPay met plus de 20 secondes, tout est annulé en base. Si le client confirme quand même, la confirmation arrive avec une référence inconnue et elle est ignorée.
-À faire : enregistrer la transaction et sa clé avant l'appel, la garder « à vérifier » en cas de délai dépassé, et rattacher la confirmation grâce à `callback_info`.
+**1. Corrigé sur le serveur de test (PR 48) : un paiement est enregistré avant l'appel à FeexPay, puis retrouvé si la réponse se perd.**
+Reste à faire : l'essayer avec la sandbox de FeexPay avant la production.
 
-**2. Un double envoi sur l'épargne crée deux paiements.**
-`POST /epargne/cotiser/` crée une nouvelle cotisation à chaque appel. Les tontines ont une protection, pas l'épargne. `POST /epargne/retraits/` a le même défaut.
-À faire : accepter un en-tête `Idempotency-Key` et renvoyer le premier résultat si la clé est déjà connue.
+**2. Corrigé sur le serveur de test (PR 49) : avec l'en-tête `Idempotency-Key`, un envoi répété ne crée qu'une pièce ou qu'un retrait.**
+L'appli l'envoie. Reste à faire : l'ajouter au site.
 
 **3. Corrigé sur le serveur de test (PR 42) : un retrait demande un code à 4 chiffres.** Voir le dernier point pour le site.
 
@@ -69,9 +67,7 @@ Ce paiement n'est rattaché à aucun tour, donc à aucune cagnotte. L'appli ne l
 
 ## Ajouté en faisant les retraits
 
-**18. Deux demandes de retrait identiques peuvent être créées par erreur.**
-`POST /epargne/retraits/` n'a pas de clé pour reconnaître une demande déjà reçue. Si la réponse se perd, l'appli relit la liste avant de laisser recommencer, mais le serveur ne protège pas.
-À faire : accepter un identifiant de demande unique envoyé par l'appli.
+**18. Corrigé sur le serveur de test (PR 49).** Voir le point 2.
 
 **19. Le serveur accepte un retrait sans réseau Mobile Money.**
 L'envoi échoue alors après la validation par l'équipe. L'appli demande le réseau avant.
