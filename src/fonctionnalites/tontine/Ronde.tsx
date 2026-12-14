@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { ActivityIndicator, StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { ecrirePeriode } from "@/coeur/date";
 import { ecrireMontant } from "@/coeur/montant";
@@ -14,6 +14,7 @@ import { couleurs, espaces, type Couleur } from "@/ui/theme";
 import { tourAPayer, type Tontine, type Tour } from "./api";
 import { useTours } from "./hooks";
 import { nomMembre } from "./ListeMembres";
+import { PanierCagnotte } from "./PanierCagnotte";
 
 const FOND: Record<Tour["etat"], Couleur> = { collecte: "ciel", versement: "ciel", verse: "mais", echec: "dragee" };
 
@@ -52,6 +53,9 @@ function MaPart({ tontine, tours }: { tontine: Tontine; tours: Tour[] }) {
 export function Ronde({ tontine, moi }: { tontine: Tontine; moi: number | undefined }) {
   const { data: tours, error, isFetching, refetch } = useTours(tontine.id);
   const courant = tours?.find((tour) => tour.enCours);
+  const largeur = Math.min(useWindowDimensions().width - espaces.l * 2, 420);
+  // Le panier n'annonce pas l'argent : il se montre tant que la cagnotte n'est pas versée.
+  const panier = courant?.recoit.id === moi && (courant?.etat === "collecte" || courant?.etat === "versement");
 
   return (
     <>
@@ -67,15 +71,18 @@ export function Ronde({ tontine, moi }: { tontine: Tontine; moi: number | undefi
         <ActivityIndicator accessibilityLabel={t("ronde.chargement")} color={couleurs.bissap} size="large" />
       )}
       {courant && (
-        <View accessible style={styles.courant}>
-          <Texte>
-            {t("ronde.tour")} {courant.numero} {t("ronde.sur")} {tours?.length} ·{" "}
-            {ecrirePeriode(courant.debut, tontine.frequence)}
-          </Texte>
-          <Texte genre="sousTitre" style={styles.recoit}>
-            {courant.recoit.id === moi ? t("ronde.jeRecois") : `${nomMembre(courant.recoit)} ${t("ronde.recoit")}`}
-          </Texte>
-          <Texte genre="fort">{ecrirePaye(courant)}</Texte>
+        <View accessible style={[styles.carte, panier && { width: largeur }]}>
+          {panier && <PanierCagnotte largeur={largeur} payees={courant.payees} attendues={courant.attendues} />}
+          <View style={styles.courant}>
+            <Texte>
+              {t("ronde.tour")} {courant.numero} {t("ronde.sur")} {tours?.length} ·{" "}
+              {ecrirePeriode(courant.debut, tontine.frequence)}
+            </Texte>
+            <Texte genre="sousTitre" style={styles.recoit}>
+              {courant.recoit.id === moi ? t("ronde.jeRecois") : `${nomMembre(courant.recoit)} ${t("ronde.recoit")}`}
+            </Texte>
+            <Texte genre="fort">{ecrirePaye(courant)}</Texte>
+          </View>
         </View>
       )}
       {tours && tontine.etat === "enCours" && <MaPart tontine={tontine} tours={tours} />}
@@ -113,7 +120,8 @@ export function Ronde({ tontine, moi }: { tontine: Tontine; moi: number | undefi
 }
 
 const styles = StyleSheet.create({
-  courant: { backgroundColor: couleurs.ciel, borderRadius: 16, padding: espaces.m, gap: espaces.xs },
+  carte: { backgroundColor: couleurs.ciel, borderRadius: 16, overflow: "hidden" },
+  courant: { padding: espaces.m, gap: espaces.xs },
   recoit: { fontSize: 22, lineHeight: 28 },
   ligne: { flexDirection: "row", alignItems: "center", gap: espaces.m, paddingVertical: espaces.s, minHeight: 64 },
   rond: {
