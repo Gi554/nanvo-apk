@@ -5,7 +5,7 @@ import { ErreurApi, messageErreur } from "@/coeur/erreurs";
 import { lireMontant } from "@/coeur/montant";
 import { t } from "@/coeur/textes";
 import { MONTANT_MINIMUM } from "@/fonctionnalites/cotisation/api";
-import { AvecPieceEnvoyee } from "@/fonctionnalites/identite/PieceRequise";
+import { AvecPiece } from "@/fonctionnalites/identite/PieceRequise";
 import { FREQUENCES, type Frequence } from "@/fonctionnalites/tontine/api";
 import { useCreerTontine } from "@/fonctionnalites/tontine/hooks";
 import { Bouton } from "@/ui/Bouton";
@@ -65,8 +65,8 @@ function Formulaire() {
 
 export default function NouvelleTontine() {
   return (
-    <AvecPieceEnvoyee titre={t("creer.titre")}>
+    <AvecPiece pour="tontine" titre={t("creer.titre")}>
       <Formulaire />
-    </AvecPieceEnvoyee>
+    </AvecPiece>
   );
 }
