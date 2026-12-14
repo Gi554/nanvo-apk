@@ -86,7 +86,7 @@ Le serveur de test le vérifie (PR 42). Un membre qui a choisi un code dans l'ap
 
 ## Ajouté en cherchant les failles
 
-**25. Revue de sécurité du 14 décembre 2026 : six corrections sur le serveur de test (PR 56 à 61).**
+**25. Revue de sécurité du 14 décembre 2026 : sept corrections sur le serveur de test (PR 56 à 62).**
 Le détail est dans ces PR, pas ici : ce dépôt est public et la production n'est pas encore à jour.
-À décider : réserver aux responsables le changement du numéro ou de l'e-mail d'un membre.
+Avant la production : mettre les responsables dans le groupe « Support Lead », et vérifier que `SECRET_KEY` et `KYC_ENCRYPTION_KEY` sont réglées.
 À faire sur le site : demander le mot de passe pour changer d'e-mail.
