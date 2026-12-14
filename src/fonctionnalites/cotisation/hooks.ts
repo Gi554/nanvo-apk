@@ -1,6 +1,7 @@
 import { useIsMutating, useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
+import { suivreEnvoi } from "@/coeur/cleEnvoi";
 import { requetes } from "@/coeur/requetes";
 
 import * as api from "./api";
@@ -14,8 +15,14 @@ const relireComptes = () =>
  * Envoie un paiement. `enCours` reste vrai si le membre quitte l'écran puis y
  * revient pendant l'envoi : il ne peut pas en lancer un deuxième.
  */
-function useEnvoi<Demande>(envoyer: (demande: Demande) => Promise<number>) {
-  const mutation = useMutation({ mutationKey: CLE_ENVOI, mutationFn: envoyer, onSettled: relireComptes });
+function useEnvoi<Demande>(envoyer: (demande: Demande, cle: string) => Promise<number>) {
+  const [envoi] = useState(suivreEnvoi);
+  const mutation = useMutation({
+    mutationKey: CLE_ENVOI,
+    mutationFn: (demande: Demande) => envoyer(demande, envoi.cle(demande)),
+    onSuccess: envoi.fini,
+    onSettled: relireComptes,
+  });
   const enCours = useIsMutating({ mutationKey: CLE_ENVOI }) > 0;
 
   const payer = (...parametres: Parameters<typeof mutation.mutate>) => {
@@ -26,7 +33,8 @@ function useEnvoi<Demande>(envoyer: (demande: Demande) => Promise<number>) {
 }
 
 export const usePoserPiece = () => useEnvoi(api.poserPiece);
-export const usePayerPart = () => useEnvoi(api.payerPart);
+// Le serveur ne crée qu'une part par tour : elle n'a pas besoin de clé.
+export const usePayerPart = () => useEnvoi((demande: Parameters<typeof api.payerPart>[0]) => api.payerPart(demande));
 
 const UNE_MINUTE = 60_000;
 const LONGUE_ATTENTE = 3 * UNE_MINUTE;
