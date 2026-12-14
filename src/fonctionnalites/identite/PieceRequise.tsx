@@ -15,7 +15,7 @@ import { useDocuments } from "./hooks";
 export type Manque = "absente" | "rejetee" | "attente";
 
 /** Explique pourquoi la pièce d'identité est demandée, et y mène. */
-export function PieceRequise({ manque, pour }: { manque: Manque; pour: "entrer" | "sortir" }) {
+export function PieceRequise({ manque, pour }: { manque: Manque; pour: "tontine" | "cotiser" | "sortir" }) {
   return (
     <>
       <Message genre={manque === "rejetee" ? "erreur" : "info"} texte={t(`identite.${manque}`)} />
@@ -30,19 +30,23 @@ export function PieceRequise({ manque, pour }: { manque: Manque; pour: "entrer" 
   );
 }
 
+type Props = { titre: string; pour: "tontine" | "cotiser"; children: ReactNode };
+
 /**
- * Montre l'écran seulement si la pièce d'identité est envoyée. Si l'appli
- * n'arrive pas à le savoir, elle laisse passer : le serveur vérifie toujours.
+ * Montre l'écran seulement si la pièce d'identité le permet : envoyée pour
+ * entrer dans une tontine, validée pour cotiser. Si l'appli n'arrive pas à le
+ * savoir, elle laisse passer : le serveur vérifie toujours.
  */
-export function AvecPieceEnvoyee({ titre, children }: { titre: string; children: ReactNode }) {
+export function AvecPiece({ titre, pour, children }: Props) {
   const { data, isPending } = useDocuments();
-  const manque = data?.etat === "absente" || data?.etat === "rejetee" ? data.etat : null;
+  const etat = data?.etat ?? "validee";
+  const manque = etat === "validee" || (etat === "attente" && pour === "tontine") ? null : etat;
   if (!isPending && !manque) return children;
 
   return (
     <EcranFormulaire titre={titre} personnage="rachidatou-neutre">
       {manque ? (
-        <PieceRequise manque={manque} pour="entrer" />
+        <PieceRequise manque={manque} pour={pour} />
       ) : (
         <ActivityIndicator accessibilityLabel={t("accueil.chargement")} color={couleurs.bissap} size="large" />
       )}
