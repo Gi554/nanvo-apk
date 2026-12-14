@@ -5,6 +5,8 @@ import { ErreurApi } from "@/coeur/erreurs";
 import { schemaMontant, type Montant } from "@/coeur/montant";
 import { lirePieces, PREFIXE_EPARGNE, type Piece } from "@/fonctionnalites/epargne/api";
 
+import { lireRaison } from "./raison";
+
 export const RESEAUX = ["mtn", "moov", "celtiis"] as const;
 export type Reseau = (typeof RESEAUX)[number];
 
@@ -24,7 +26,10 @@ const schemaSuivi = z
     objectif: z.number().int().nullish(),
     statut: z.enum(["en_attente", "initiee", "validee", "echouee"]),
     transaction: z
-      .object({ statut: z.enum(["pending", "approved", "transferred", "declined", "refunded"]) })
+      .object({
+        statut: z.enum(["pending", "approved", "transferred", "declined", "refunded"]),
+        raison_echec: z.string().nullish(),
+      })
       .nullable(),
   })
   .transform((c) => ({
@@ -34,6 +39,7 @@ const schemaSuivi = z
     tontine: c.tontine_nom.startsWith(PREFIXE_EPARGNE) ? null : c.tontine,
     objectif: c.objectif ?? null,
     etat: etatPaiement(c.statut, c.transaction?.statut),
+    raison: lireRaison(c.transaction?.raison_echec),
   }));
 
 export type EtatPaiement = "attente" | "reussi" | "echoue";

@@ -35,7 +35,7 @@ function Suivi({ id }: { id: number }) {
   const texte = {
     attente: t(long ? "paiement.attente.long" : "paiement.attente.texte"),
     reussi: t(`paiement.reussi.${quoi}.texte`),
-    echoue: t("paiement.echoue.texte"),
+    echoue: t(data?.raison ? `paiement.echoue.${data.raison}` : "paiement.echoue.texte"),
   }[etat];
   const sortie = tontine === null
     ? { titre: t("paiement.accueil"), onPress: versAccueil }
