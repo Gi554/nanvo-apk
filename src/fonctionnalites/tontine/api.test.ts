@@ -1,6 +1,6 @@
 import { appeler } from "@/coeur/client";
 
-import { lireTontine, lireTontines, lireTours, ordreFixe, rejoindreTontine, repondreDemande, tourAPayer } from "./api";
+import { lireTontine, lireTontines, lireTours, ordreFixe, rejoindreTontine, repondreDemande, retirerMembre, tourAPayer } from "./api";
 import { ecrireCode, nettoyerCode } from "./code";
 
 jest.mock("@/coeur/client", () => ({ appeler: jest.fn() }));
@@ -49,6 +49,15 @@ it("montre le code et les demandes à la personne qui organise", async () => {
 it.each([["accepter", true], ["refuser", false]])("sait %s une demande", async (action, accepter) => {
   serveur({ [`/tontines/2/demandes/4/${action}/`]: brute(2, "Marché", { code_invitation: null }) });
   expect(await repondreDemande({ tontine: 2, membre: 4, accepter })).toMatchObject({ code: null, demandes: [] });
+});
+
+it("retire un membre et lit la commission", async () => {
+  serveur({
+    "/tontines/2/membres/4/retirer/": brute(2, "Marché", { taux_commission: "2.50" }),
+    "/tontines/2/": brute(2, "Marché"),
+  });
+  expect(await retirerMembre({ tontine: 2, membre: 4 })).toMatchObject({ commission: 2.5 });
+  expect((await lireTontine(2)).commission).toBe(0);
 });
 
 it("nettoie un code tapé ou collé", () => {
