@@ -56,6 +56,7 @@ const routes = {
   "(membre)/retraits": ecran("retraits"),
   "(membre)/retraite": ecran("retraite"),
   "(membre)/attestations": ecran("attestations"),
+  "(membre)/aide": ecran("aide"),
   "(membre)/documents": ecran("documents"),
   "(membre)/modifier-profil": ecran("modifier"),
   "(membre)/mot-de-passe": ecran("mot de passe"),
