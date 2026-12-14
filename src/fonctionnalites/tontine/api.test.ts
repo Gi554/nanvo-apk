@@ -1,7 +1,7 @@
 import { appeler } from "@/coeur/client";
-import { ErreurApi } from "@/coeur/erreurs";
 
-import { lireTontine, lireTontines, lireTours, ordreFixe, rejoindreTontine, tourAPayer } from "./api";
+import { lireTontine, lireTontines, lireTours, ordreFixe, rejoindreTontine, repondreDemande, tourAPayer } from "./api";
+import { ecrireCode, nettoyerCode } from "./code";
 
 jest.mock("@/coeur/client", () => ({ appeler: jest.fn() }));
 
@@ -33,28 +33,27 @@ it("liste les tontines sans l'épargne personnelle", async () => {
   ]);
 });
 
-it("rejoint et ouvre la tontine", async () => {
-  serveur({ "/tontines/2/rejoindre/": {}, "/tontines/2/": brute(2, "Marché") });
-  expect((await rejoindreTontine(2)).membres[0]).toMatchObject({ nom: null, organise: true });
+it("le code envoie une demande sans faire entrer", async () => {
+  serveur({ "/tontines/rejoindre/": { id: 8, tontine: 2, nom: "Marché", statut: "demandee", rejoint_le: "2026-12-14T08:00:00Z" } });
+  expect(await rejoindreTontine("K7M2QX")).toEqual({ tontine: 2, nom: "Marché", dedans: false });
 });
 
-it.each(["reseau", "refus"] as const)("déjà membre malgré une erreur (%s) : ouvre la tontine", async (genre) => {
-  serveur({ "/tontines/2/rejoindre/": new ErreurApi(genre), "/tontines/2/": brute(2, "Marché") });
-  expect((await rejoindreTontine(2)).nom).toBe("Marché");
-});
-
-it("garde la première raison du refus", async () => {
-  serveur({
-    "/tontines/2/rejoindre/": new ErreurApi("refus", 400, {}, "Adhésions closes."),
-    "/tontines/2/": new ErreurApi("refus", 403),
+it("montre le code et les demandes à la personne qui organise", async () => {
+  const demandes = [{ id: 4, phone: "+2290197000004", full_name: " ", demandee_le: "2026-12-14T08:00:00Z" }];
+  serveur({ "/tontines/2/": brute(2, "Marché", { code_invitation: "K7M2QX", nb_demandes: 1, demandes }) });
+  expect(await lireTontine(2)).toMatchObject({
+    code: "K7M2QX", aRepondre: 1, demandes: [{ id: 4, nom: null, telephone: "+2290197000004" }],
   });
-  await expect(rejoindreTontine(2)).rejects.toMatchObject({ detail: "Adhésions closes." });
 });
 
-it("ressort aussitôt de l'épargne personnelle de quelqu'un", async () => {
-  serveur({ "/tontines/9/rejoindre/": {}, "/tontines/9/": brute(9, "[sys:pension] 5"), "/tontines/9/quitter/": {} });
-  await expect(rejoindreTontine(9)).rejects.toMatchObject({ statut: 404 });
-  expect(appels).toContain("/tontines/9/quitter/");
+it.each([["accepter", true], ["refuser", false]])("sait %s une demande", async (action, accepter) => {
+  serveur({ [`/tontines/2/demandes/4/${action}/`]: brute(2, "Marché", { code_invitation: null }) });
+  expect(await repondreDemande({ tontine: 2, membre: 4, accepter })).toMatchObject({ code: null, demandes: [] });
+});
+
+it("nettoie un code tapé ou collé", () => {
+  expect(nettoyerCode(" k7m 2qx. ")).toBe("K7M2QX");
+  expect(nettoyerCode(ecrireCode("K7M2QX"))).toBe("K7M2QX");
 });
 
 describe("ordre", () => {

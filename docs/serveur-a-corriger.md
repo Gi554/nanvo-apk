@@ -59,9 +59,8 @@ quand le mot de passe est oublié, dans `password_reset_confirm`.
 
 ## Ajouté en faisant les tontines
 
-**14. N'importe qui peut entrer dans une tontine, même dans l'épargne personnelle d'un autre membre. À corriger avant l'ouverture au public.**
-`POST /tontines/<id>/rejoindre/` n'a besoin que d'un numéro, et les numéros se suivent : 1, 2, 3… Une fois entré, on lit le nom et le téléphone de tous les membres. L'épargne personnelle est rangée dans une tontine, elle s'ouvre donc de la même façon. L'appli en ressort aussitôt, mais ne peut pas empêcher un autre programme de le faire.
-À faire : refuser `rejoindre` sur les tontines `[sys:pension]`, et remplacer le numéro par un code d'invitation impossible à deviner, que l'organisateur peut renouveler.
+**14. Corrigé sur le serveur de test (PR 40 et 41) : on entre avec un code secret, puis l'accord de l'organisateur.**
+Reste à faire : passer la correction en production, et changer le bouton « Rejoindre » du site, qui utilise encore le numéro.
 
 **15. L'organisateur ne peut pas retirer un membre avant le démarrage.**
 À faire : une adresse pour exclure un membre tant que la tontine n'a pas démarré.
