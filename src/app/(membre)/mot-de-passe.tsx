@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { ErreurApi, messageErreur } from "@/coeur/erreurs";
 import { t } from "@/coeur/textes";
 import { useChangerMotDePasse, useDeconnecterPartout } from "@/fonctionnalites/session/hooks";
+import { fauteMotDePasse } from "@/fonctionnalites/session/motDePasse";
 import { Bouton } from "@/ui/Bouton";
 import { Champ, type RefChamp } from "@/ui/Champ";
 import { EcranFormulaire } from "@/ui/EcranFormulaire";
@@ -25,12 +26,7 @@ export default function MotDePasse() {
   const sansReponse = error instanceof ErreurApi && (error.genre === "reseau" || error.genre === "serveur");
   const fautes = {
     actuel: actuel ? null : t("champ.motDePasse.vide"),
-    nouveau:
-      nouveau.length < 8
-        ? t("champ.motDePasse.erreur")
-        : nouveau === actuel
-          ? t("motDePasse.pareil")
-          : null,
+    nouveau: fauteMotDePasse(nouveau) ?? (nouveau === actuel ? t("motDePasse.pareil") : null),
   };
 
   function envoyer() {

@@ -12,6 +12,7 @@ import {
   useDemanderNouveauMotDePasse,
   useNumeroSaisi,
 } from "@/fonctionnalites/session/hooks";
+import { fauteMotDePasse } from "@/fonctionnalites/session/motDePasse";
 import { Bouton } from "@/ui/Bouton";
 import { Champ } from "@/ui/Champ";
 import { EcranFormulaire } from "@/ui/EcranFormulaire";
@@ -67,7 +68,7 @@ function Choix({ telephone }: { telephone: string }) {
 
   function envoyer() {
     setEssaye(true);
-    if (enCours || code.length !== 6 || motDePasse.length < 8) return;
+    if (enCours || code.length !== 6 || fauteMotDePasse(motDePasse)) return;
     redemander.reset();
     choisir.mutate(
       { telephone, code, motDePasse },
@@ -116,7 +117,7 @@ function Choix({ telephone }: { telephone: string }) {
         aide={t("champ.motDePasse.aide")}
         value={motDePasse}
         onChangeText={setMotDePasse}
-        erreur={essaye && motDePasse.length < 8 ? t("champ.motDePasse.erreur") : null}
+        erreur={essaye ? fauteMotDePasse(motDePasse) : null}
         autoComplete="new-password"
         autoCapitalize="none"
         autoCorrect={false}

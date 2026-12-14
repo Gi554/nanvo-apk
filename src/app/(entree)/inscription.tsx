@@ -6,6 +6,7 @@ import { messageErreur } from "@/coeur/erreurs";
 import { lireTelephone } from "@/coeur/telephone";
 import { t } from "@/coeur/textes";
 import { numeroDejaPris, useInscrire } from "@/fonctionnalites/session/hooks";
+import { fauteMotDePasse } from "@/fonctionnalites/session/motDePasse";
 import { Bouton } from "@/ui/Bouton";
 import { Champ, type RefChamp } from "@/ui/Champ";
 import { EcranFormulaire } from "@/ui/EcranFormulaire";
@@ -28,7 +29,7 @@ export default function Inscription() {
     nom: nom.trim().length < 2 ? t("champ.nom.erreur") : null,
     telephone: telephone ? null : t("champ.telephone.erreur"),
     email: emailSaisi && !z.email().safeParse(emailSaisi).success ? t("champ.email.erreur") : null,
-    motDePasse: motDePasse.length < 8 ? t("champ.motDePasse.erreur") : null,
+    motDePasse: fauteMotDePasse(motDePasse),
   };
   const montrer = (faute: string | null) => (essaye ? faute : null);
 
