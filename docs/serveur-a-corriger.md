@@ -90,3 +90,11 @@ En production : livrer le serveur, puis aussitôt le site. Vérifier que `RETRAI
 Le détail est dans ces PR, pas ici : ce dépôt est public et la production n'est pas encore à jour.
 Avant la production : mettre les responsables dans le groupe « Support Lead », et vérifier que `SECRET_KEY` et `KYC_ENCRYPTION_KEY` sont réglées.
 À faire sur le site : demander le mot de passe pour changer d'e-mail.
+
+## Pièce d'identité
+
+**26. Règle décidée le 14 décembre 2026 : pièce envoyée avant de cotiser, validée avant toute sortie d'argent.**
+- Sur le serveur de test (PR 64) : il faut avoir envoyé sa pièce pour cotiser, créer une tontine ou y entrer.
+- En attente (PR 65) : il faut une pièce validée pour retirer ou recevoir la cagnotte. À fusionner après l'écran qui permet à l'équipe de voir les pièces (nanvo_backend PR 34, nanvo-frontend PR 28).
+
+À confirmer avec un juriste : ce que la loi impose avant d'accepter de l'argent.
