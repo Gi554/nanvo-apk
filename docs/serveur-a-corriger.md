@@ -95,6 +95,9 @@ Avant la production : mettre les responsables dans le groupe « Support Lead »,
 
 **26. Règle décidée le 14 décembre 2026 : pièce envoyée avant de cotiser, validée avant toute sortie d'argent.**
 - Sur le serveur de test (PR 64) : il faut avoir envoyé sa pièce pour cotiser, créer une tontine ou y entrer.
-- En attente (PR 65) : il faut une pièce validée pour retirer ou recevoir la cagnotte. À fusionner après l'écran qui permet à l'équipe de voir les pièces (nanvo_backend PR 34, nanvo-frontend PR 28).
+- Sur le serveur de test (PR 65) : il faut une pièce validée pour retirer ou recevoir la cagnotte.
+- L'équipe vérifie les pièces sur le site, dans `/backoffice/kyc` (nanvo_backend PR 34, nanvo-frontend PR 32). Il faut être dans le groupe « Conformité KYC ».
+
+En production : livrer l'écran de l'équipe avant la règle, sinon les retraits restent bloqués.
 
 À confirmer avec un juriste : ce que la loi impose avant d'accepter de l'argent.
