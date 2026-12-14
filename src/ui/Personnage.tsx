@@ -52,3 +52,6 @@ export function Personnage({ nom, largeur, seLeve = false }: Props) {
 }
 
 const styles = StyleSheet.create({ cadre: { overflow: "hidden" } });
+
+/** Largeur divisée par hauteur, pour placer quelque chose sur un personnage. */
+Personnage.forme = (nom: NomPersonnage): number => IMAGES[nom].forme;

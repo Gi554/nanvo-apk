@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { t } from "@/coeur/textes";
 import { Bouton } from "@/ui/Bouton";
-import { LogoAnime } from "@/ui/LogoAnime";
+import { Logo } from "@/ui/Logo";
 import { useOuverture } from "@/ui/Ouverture";
 import { Pagne } from "@/ui/Pagne";
 import { Personnage } from "@/ui/Personnage";
@@ -32,7 +32,7 @@ export default function Bienvenue() {
       </View>
       <Pagne colonnes={CARREAUX} lignes={1} largeur={width} />
       <View style={[styles.contenu, { paddingBottom: marges.bottom + espaces.l }]}>
-        <LogoAnime largeur={Math.min(width * 0.5, 220)} pose />
+        <Logo largeur={Math.min(width * 0.5, 220)} />
         <Animated.View entering={arrivee(0)} style={styles.textes}>
           <Texte genre="titre" couleur="coton">
             {t("bienvenue.titre")}
