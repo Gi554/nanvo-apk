@@ -3,7 +3,6 @@ import { ActivityIndicator, StyleSheet, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 
 import { ecrireDate, ecrireMois } from "@/coeur/date";
-import { messageErreur } from "@/coeur/erreurs";
 import { ecrireTelephone } from "@/coeur/telephone";
 import { t } from "@/coeur/textes";
 import { useEtatCode } from "@/fonctionnalites/codeRetrait/hooks";
@@ -14,7 +13,7 @@ import { Bouton } from "@/ui/Bouton";
 import { EcranOnglet } from "@/ui/EcranOnglet";
 import { Ligne } from "@/ui/Ligne";
 import { LigneMenu } from "@/ui/LigneMenu";
-import { Message } from "@/ui/Message";
+import { Panne } from "@/ui/Panne";
 import { Texte } from "@/ui/Texte";
 import { couleurs, espaces } from "@/ui/theme";
 
@@ -63,15 +62,12 @@ export default function Profil() {
         <ActivityIndicator accessibilityLabel={t("accueil.chargement")} color={couleurs.bissap} size="large" />
       )}
       {profil.isError && (
-        <>
-          <Message genre="erreur" texte={messageErreur(profil.error)} />
-          <Bouton
-            genre="lien"
-            titre={t("commun.reessayer")}
-            onPress={() => void profil.refetch()}
-            enCours={profil.isFetching}
-          />
-        </>
+        <Panne
+          erreur={profil.error}
+          ancien={!!membre && t("commun.ancien")}
+          onReessayer={() => void profil.refetch()}
+          enCours={profil.isFetching}
+        />
       )}
       {membre && (
         <>

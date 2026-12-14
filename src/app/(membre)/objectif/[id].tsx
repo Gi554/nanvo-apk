@@ -15,6 +15,7 @@ import { Confirmer } from "@/ui/Confirmer";
 import { EcranFormulaire } from "@/ui/EcranFormulaire";
 import { GrandMontant } from "@/ui/GrandMontant";
 import { Message } from "@/ui/Message";
+import { Panne } from "@/ui/Panne";
 import { Texte } from "@/ui/Texte";
 import { couleurs, espaces } from "@/ui/theme";
 
@@ -83,10 +84,12 @@ export default function EcranObjectif() {
       onRecharger={() => void refetch()}
     >
       {error && (
-        <>
-          <Message genre="erreur" texte={data ? t("accueil.ancien") : messageErreur(error)} />
-          <Bouton genre="lien" titre={t("commun.reessayer")} onPress={() => void refetch()} enCours={isFetching} />
-        </>
+        <Panne
+          erreur={error}
+          ancien={!!data && t("accueil.ancien")}
+          onReessayer={() => void refetch()}
+          enCours={isFetching}
+        />
       )}
       {data === undefined && !error && (
         <ActivityIndicator accessibilityLabel={t("accueil.chargement")} color={couleurs.bissap} size="large" />

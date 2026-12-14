@@ -13,11 +13,11 @@ import { ListeMembres } from "@/fonctionnalites/tontine/ListeMembres";
 import { Preparation } from "@/fonctionnalites/tontine/Preparation";
 import { RetirerMembre } from "@/fonctionnalites/tontine/RetirerMembre";
 import { Ronde } from "@/fonctionnalites/tontine/Ronde";
-import { Bouton } from "@/ui/Bouton";
 import { Confirmer } from "@/ui/Confirmer";
 import { EcranFormulaire } from "@/ui/EcranFormulaire";
 import { Ligne } from "@/ui/Ligne";
 import { Message } from "@/ui/Message";
+import { Panne } from "@/ui/Panne";
 import { Texte } from "@/ui/Texte";
 import { couleurs } from "@/ui/theme";
 
@@ -88,10 +88,12 @@ function Detail({ id }: { id: number }) {
       onRecharger={() => void refetch()}
     >
       {error && (
-        <>
-          <Message genre="erreur" texte={messageErreur(error)} />
-          <Bouton genre="lien" titre={t("commun.reessayer")} onPress={() => void refetch()} enCours={isFetching} />
-        </>
+        <Panne
+          erreur={error}
+          ancien={!!data && t("commun.ancien")}
+          onReessayer={() => void refetch()}
+          enCours={isFetching}
+        />
       )}
       {data && <Contenu tontine={data} />}
       {!data && !error && (

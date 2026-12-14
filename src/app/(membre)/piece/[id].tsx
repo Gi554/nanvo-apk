@@ -1,7 +1,6 @@
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { ActivityIndicator, Share, View } from "react-native";
 
-import { messageErreur } from "@/coeur/erreurs";
 import { t } from "@/coeur/textes";
 import { useRecu } from "@/fonctionnalites/cotisation/hooks";
 import { ecrireRecu, lignesRecu } from "@/fonctionnalites/cotisation/recu";
@@ -10,6 +9,7 @@ import { EcranFormulaire } from "@/ui/EcranFormulaire";
 import { GrandMontant } from "@/ui/GrandMontant";
 import { Ligne } from "@/ui/Ligne";
 import { Message } from "@/ui/Message";
+import { Panne } from "@/ui/Panne";
 import { couleurs } from "@/ui/theme";
 
 /** Détail d'un paiement terminé. S'il est encore en attente, on passe au suivi. */
@@ -29,12 +29,7 @@ export default function Piece() {
       {!suivi && !error && (
         <ActivityIndicator accessibilityLabel={t("accueil.chargement")} color={couleurs.bissap} size="large" />
       )}
-      {!suivi && error && (
-        <>
-          <Message genre="erreur" texte={messageErreur(error)} />
-          <Bouton titre={t("commun.reessayer")} onPress={() => void refetch()} enCours={isFetching} />
-        </>
-      )}
+      {!suivi && error && <Panne erreur={error} onReessayer={() => void refetch()} enCours={isFetching} />}
       {suivi && (
         <>
           <GrandMontant montant={suivi.montant} couleur="nuit" />

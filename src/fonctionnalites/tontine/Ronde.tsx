@@ -2,12 +2,12 @@ import { router } from "expo-router";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 import { ecrirePeriode } from "@/coeur/date";
-import { messageErreur } from "@/coeur/erreurs";
 import { ecrireMontant } from "@/coeur/montant";
 import { t } from "@/coeur/textes";
 import { usePaiementEnAttente } from "@/fonctionnalites/cotisation/hooks";
 import { Bouton } from "@/ui/Bouton";
 import { Message } from "@/ui/Message";
+import { Panne } from "@/ui/Panne";
 import { Texte } from "@/ui/Texte";
 import { couleurs, espaces, type Couleur } from "@/ui/theme";
 
@@ -56,10 +56,12 @@ export function Ronde({ tontine, moi }: { tontine: Tontine; moi: number | undefi
   return (
     <>
       {error && (
-        <>
-          <Message genre="erreur" texte={tours ? t("tontines.ancien") : messageErreur(error)} />
-          <Bouton genre="lien" titre={t("commun.reessayer")} onPress={() => void refetch()} enCours={isFetching} />
-        </>
+        <Panne
+          erreur={error}
+          ancien={!!tours && t("tontines.ancien")}
+          onReessayer={() => void refetch()}
+          enCours={isFetching}
+        />
       )}
       {!tours && !error && (
         <ActivityIndicator accessibilityLabel={t("ronde.chargement")} color={couleurs.bissap} size="large" />

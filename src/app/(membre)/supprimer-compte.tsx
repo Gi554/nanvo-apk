@@ -11,6 +11,7 @@ import { Champ } from "@/ui/Champ";
 import { Confirmer } from "@/ui/Confirmer";
 import { EcranFormulaire } from "@/ui/EcranFormulaire";
 import { Message } from "@/ui/Message";
+import { Panne } from "@/ui/Panne";
 import { Texte } from "@/ui/Texte";
 import { couleurs } from "@/ui/theme";
 
@@ -40,12 +41,7 @@ export default function SupprimerCompte() {
       {obstacles === undefined && !error && (
         <ActivityIndicator accessibilityLabel={t("accueil.chargement")} color={couleurs.bissap} size="large" />
       )}
-      {error && (
-        <>
-          <Message genre="erreur" texte={messageErreur(error)} />
-          <Bouton titre={t("commun.reessayer")} onPress={() => void refetch()} enCours={isFetching} />
-        </>
-      )}
+      {error && <Panne erreur={error} onReessayer={() => void refetch()} enCours={isFetching} />}
       {obstacles === null && <Message genre="info" texte={t("supprimer.impossible")} />}
       {!error && !!obstacles?.length && (
         <>

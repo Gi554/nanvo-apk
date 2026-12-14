@@ -10,6 +10,7 @@ import { useAttestations, useCreerAttestation, usePartagerAttestation } from "@/
 import { Bouton } from "@/ui/Bouton";
 import { EcranFormulaire } from "@/ui/EcranFormulaire";
 import { Message } from "@/ui/Message";
+import { Panne } from "@/ui/Panne";
 import { Texte } from "@/ui/Texte";
 import { couleurs, espaces } from "@/ui/theme";
 
@@ -79,10 +80,12 @@ export default function Attestations() {
         <ActivityIndicator accessibilityLabel={t("accueil.chargement")} color={couleurs.bissap} size="large" />
       )}
       {error && (
-        <>
-          <Message genre="erreur" texte={messageErreur(error)} />
-          <Bouton genre="lien" titre={t("commun.reessayer")} onPress={() => void refetch()} enCours={isFetching} />
-        </>
+        <Panne
+          erreur={error}
+          ancien={!!data && t("commun.ancien")}
+          onReessayer={() => void refetch()}
+          enCours={isFetching}
+        />
       )}
       {data?.map((attestation) => <Document key={attestation.id} attestation={attestation} />)}
     </EcranFormulaire>

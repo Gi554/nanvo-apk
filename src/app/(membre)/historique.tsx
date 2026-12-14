@@ -11,6 +11,7 @@ import { Bouton } from "@/ui/Bouton";
 import { EcranFormulaire } from "@/ui/EcranFormulaire";
 import { LigneMenu } from "@/ui/LigneMenu";
 import { Message } from "@/ui/Message";
+import { Panne } from "@/ui/Panne";
 import { Texte } from "@/ui/Texte";
 import { couleurs } from "@/ui/theme";
 
@@ -40,10 +41,8 @@ export default function Historique() {
           ))}
         </View>
       ))}
-      {error && <Message genre="erreur" texte={messageErreur(error)} />}
-      {error && !data && (
-        <Bouton titre={t("commun.reessayer")} onPress={() => void refetch()} enCours={isFetching} />
-      )}
+      {error && data && <Message genre="erreur" texte={messageErreur(error)} />}
+      {error && !data && <Panne erreur={error} onReessayer={() => void refetch()} enCours={isFetching} />}
       {hasNextPage && (
         <Bouton
           genre="lien"

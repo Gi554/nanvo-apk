@@ -1,14 +1,13 @@
 import { router } from "expo-router";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 
-import { messageErreur } from "@/coeur/erreurs";
 import { t } from "@/coeur/textes";
 import { useMesDemandes, useTontines } from "@/fonctionnalites/tontine/hooks";
 import { LigneTontine } from "@/fonctionnalites/tontine/LigneTontine";
 import { MesDemandes } from "@/fonctionnalites/tontine/MesDemandes";
 import { Bouton } from "@/ui/Bouton";
 import { EcranOnglet } from "@/ui/EcranOnglet";
-import { Message } from "@/ui/Message";
+import { Panne } from "@/ui/Panne";
 import { Personnage } from "@/ui/Personnage";
 import { Texte } from "@/ui/Texte";
 import { couleurs, espaces } from "@/ui/theme";
@@ -35,10 +34,12 @@ export default function Tontines() {
         <ActivityIndicator accessibilityLabel={t("tontines.chargement")} color={couleurs.bissap} size="large" />
       )}
       {tontines.isError && (
-        <>
-          <Message genre="erreur" texte={tontines.data ? t("tontines.ancien") : messageErreur(tontines.error)} />
-          <Bouton genre="lien" titre={t("commun.reessayer")} onPress={recharger} enCours={tontines.isFetching} />
-        </>
+        <Panne
+          erreur={tontines.error}
+          ancien={!!tontines.data && t("tontines.ancien")}
+          onReessayer={recharger}
+          enCours={tontines.isFetching}
+        />
       )}
       <MesDemandes />
       {tontines.data?.length === 0 && !demandes.data?.length && (

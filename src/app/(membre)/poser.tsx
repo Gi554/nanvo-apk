@@ -18,6 +18,7 @@ import { EcranFormulaire } from "@/ui/EcranFormulaire";
 import { GrandMontant } from "@/ui/GrandMontant";
 import { Ligne } from "@/ui/Ligne";
 import { Message } from "@/ui/Message";
+import { Panne } from "@/ui/Panne";
 import { Texte } from "@/ui/Texte";
 import { couleurs } from "@/ui/theme";
 
@@ -56,10 +57,7 @@ export default function Poser() {
     return (
       <EcranFormulaire titre={t("poser.titre")} personnage="rachidatou-sourire">
         {profil.isError ? (
-          <>
-            <Message genre="erreur" texte={messageErreur(profil.error)} />
-            <Bouton titre={t("commun.reessayer")} onPress={() => void profil.refetch()} enCours={profil.isFetching} />
-          </>
+          <Panne erreur={profil.error} onReessayer={() => void profil.refetch()} enCours={profil.isFetching} />
         ) : (
           <ActivityIndicator accessibilityLabel={t("accueil.chargement")} color={couleurs.bissap} size="large" />
         )}
