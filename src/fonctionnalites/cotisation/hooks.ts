@@ -8,8 +8,9 @@ import * as api from "./api";
 
 const CLE_ENVOI = ["paiement-envoi"];
 
+// Le profil aussi : un paiement réussi apprend au serveur le réseau du membre.
 const relireComptes = () =>
-  Promise.all(["epargne", "tontines"].map((cle) => requetes.invalidateQueries({ queryKey: [cle] })));
+  Promise.all(["epargne", "tontines", "profil"].map((cle) => requetes.invalidateQueries({ queryKey: [cle] })));
 
 /**
  * Envoie un paiement. `enCours` reste vrai si le membre quitte l'écran puis y
