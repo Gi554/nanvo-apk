@@ -451,6 +451,7 @@
   "modifier.titre": "Mes infos",
   "modifier.email": "Votre e-mail",
   "modifier.email.aide": "Pour recevoir aussi vos codes par e-mail.",
+  "modifier.email.motDePasse": "Pour protéger votre compte : il faut votre mot de passe pour changer d’e-mail.",
   "modifier.activite": "Votre activité",
   "modifier.activite.exemple": "Commerçante, artisan…",
   "modifier.naissance": "Votre date de naissance",

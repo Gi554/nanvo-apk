@@ -4,7 +4,7 @@ import { ActivityIndicator } from "react-native";
 import { z } from "zod";
 
 import { lireNaissance, mettreEnDate } from "@/coeur/date";
-import { messageErreur } from "@/coeur/erreurs";
+import { ErreurApi, messageErreur } from "@/coeur/erreurs";
 import { t } from "@/coeur/textes";
 import { RESEAUX } from "@/fonctionnalites/cotisation/api";
 import type { Profil } from "@/fonctionnalites/session/api";
@@ -27,15 +27,20 @@ function Formulaire({ profil }: { profil: Profil }) {
   const [naissance, setNaissance] = useState(profil.date_naissance?.split("-").reverse().join("/") ?? "");
   const [email, setEmail] = useState(profil.email ?? "");
   const [reseau, setReseau] = useState(profil.reseau_mobile_money);
+  const [motDePasse, setMotDePasse] = useState("");
   const [essaye, setEssaye] = useState(false);
   const modifier = useModifierProfil();
 
   const emailSaisi = email.trim();
+  // Le serveur demande le mot de passe pour changer d'e-mail.
+  const emailChange = emailSaisi.toLowerCase() !== (profil.email ?? "").toLowerCase();
+  const motFaux = modifier.error instanceof ErreurApi && "mot_de_passe" in modifier.error.champs;
   const date = lireNaissance(naissance);
   const fautes = {
     nom: nom.trim().length < 2 ? t("champ.nom.erreur") : null,
     naissance: naissance && !date ? t("modifier.naissance.erreur") : null,
     email: emailSaisi && !z.email().safeParse(emailSaisi).success ? t("champ.email.erreur") : null,
+    motDePasse: emailChange && !motDePasse ? t("champ.motDePasse.vide") : null,
   };
   const montrer = (faute: string | null) => (essaye ? faute : null);
 
@@ -46,11 +51,11 @@ function Formulaire({ profil }: { profil: Profil }) {
       full_name: nom.trim(),
       profession: activite.trim(),
       date_naissance: date,
-      email: emailSaisi || null,
+      email: emailChange ? emailSaisi || null : profil.email,
       reseau_mobile_money: reseau,
     });
     if (Object.keys(modifie).length === 0) return versProfil();
-    modifier.mutate(modifie, { onSuccess: versProfil });
+    modifier.mutate(emailChange ? { ...modifie, mot_de_passe: motDePasse } : modifie, { onSuccess: versProfil });
   }
 
   return (
@@ -93,8 +98,24 @@ function Formulaire({ profil }: { profil: Profil }) {
         autoCapitalize="none"
         autoCorrect={false}
       />
+      {emailChange && (
+        <Champ
+          secret
+          titre={t("codeRetrait.motDePasse")}
+          aide={t("modifier.email.motDePasse")}
+          value={motDePasse}
+          onChangeText={(texte) => {
+            setMotDePasse(texte);
+            if (motFaux) modifier.reset();
+          }}
+          erreur={motFaux ? t("motDePasse.actuel.faux") : montrer(fautes.motDePasse)}
+          autoComplete="current-password"
+          autoCapitalize="none"
+          autoCorrect={false}
+        />
+      )}
       <Choix titre={t("modifier.reseau")} options={OPTIONS_RESEAU} choisi={reseau} onChoisir={setReseau} />
-      {modifier.isError && <Message genre="erreur" texte={messageErreur(modifier.error)} />}
+      {modifier.isError && !motFaux && <Message genre="erreur" texte={messageErreur(modifier.error)} />}
       <Bouton titre={t("modifier.bouton")} onPress={enregistrer} enCours={modifier.isPending} />
     </>
   );
