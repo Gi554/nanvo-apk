@@ -22,8 +22,12 @@ test("Afi ne fête la pièce que lorsque le serveur a confirmé", async () => {
   expect(ecran.getByText("Votre pièce est posée")).toBeTruthy();
 });
 
-test.each([null, "attente", "echoue"])("pas de fête quand l'état est %s", async (etat) => {
+test.each([
+  [null, 4], // Dossou, ses deux regards et son téléphone
+  ["attente", 4],
+  ["echoue", 1],
+])("pas de fête quand l'état est %s", async (etat, attendues) => {
   const { ecran, images } = await afficher(etat);
-  expect(images).toBe(1);
+  expect(images).toBe(attendues);
   expect(ecran.queryByText("Votre pièce est posée")).toBeNull();
 });
