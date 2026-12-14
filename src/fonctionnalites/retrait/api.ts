@@ -65,6 +65,9 @@ export type Retrait = z.infer<typeof schemaRetrait>;
 /** Ce qui sort, et d'où : un objectif, ou l'épargne libre si c'est null. */
 export type Demande = { montant: Montant; objectif: number | null };
 
+/** Le code de retrait est null tant que le serveur ne le demande pas. */
+export type DemandeSignee = Demande & { code: string | null };
+
 export const lireConditions = (objectif: number | null) =>
   appeler(`/epargne/retraits/conditions/${objectif === null ? "" : `?objectif=${objectif}`}`, { schema: schemaConditions });
 
@@ -91,12 +94,16 @@ const patienter = (duree: number) => new Promise((suite) => setTimeout(suite, du
  * Le serveur en crée une à chaque envoi. Si la réponse se perd, on cherche
  * celle qui n'existait pas avant, sans jamais la renvoyer.
  */
-export async function demanderRetrait({ montant, objectif }: Demande): Promise<void> {
+export async function demanderRetrait({ montant, objectif, code }: DemandeSignee): Promise<void> {
   // Si cette lecture échoue, rien n'est parti : l'erreur remonte telle quelle.
   const connus = new Set((await lireRetraits()).map((retrait) => retrait.id));
 
   try {
-    await appeler("/epargne/retraits/", { methode: "POST", corps: { montant, ...(objectif !== null && { objectif }) }, schema: schemaRetrait });
+    await appeler("/epargne/retraits/", {
+      methode: "POST",
+      corps: { montant, ...(objectif !== null && { objectif }), ...(code !== null && { code }) },
+      schema: schemaRetrait,
+    });
     return;
   } catch (erreur) {
     const perdue = erreur instanceof ErreurApi && ["reseau", "serveur", "inattendu"].includes(erreur.genre);

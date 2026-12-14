@@ -28,7 +28,7 @@ const echec = (genre: "reseau" | "serveur" | "refus") => () => {
   throw new ErreurApi(genre);
 };
 async function demander() {
-  const issue = demanderRetrait({ montant: lireMontant(1000), objectif: null }).then(() => "ok", (erreur: unknown) => erreur);
+  const issue = demanderRetrait({ montant: lireMontant(1000), objectif: null, code: null }).then(() => "ok", (erreur: unknown) => erreur);
   await jest.advanceTimersByTimeAsync(30_000);
   return issue;
 }
@@ -88,8 +88,8 @@ beforeEach(() => jest.mocked(appeler).mockReset());
 it("dit au serveur dans quel objectif prendre l'argent", async () => {
   serveur([[]], () => retrait(1));
   const montant = lireMontant(1000);
-  await demanderRetrait({ montant, objectif: 4 });
-  expect(appeler).toHaveBeenCalledWith("/epargne/retraits/", expect.objectContaining({ corps: { montant, objectif: 4 } }));
+  await demanderRetrait({ montant, objectif: 4, code: "2580" });
+  expect(appeler).toHaveBeenCalledWith("/epargne/retraits/", expect.objectContaining({ corps: { montant, objectif: 4, code: "2580" } }));
   jest.mocked(appeler).mockResolvedValue({} as never);
   await calculer({ montant, objectif: 4 });
   expect(appeler).toHaveBeenLastCalledWith("/epargne/retraits/conditions/?montant=1000&objectif=4", expect.anything());
