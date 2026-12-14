@@ -70,6 +70,20 @@ it("garde la même clé d'envoi quand la demande repart après un renouvellement
   ]);
 });
 
+it("reste connecté si le réseau coupe pendant le renouvellement, et réessaie avec le même jeton", async () => {
+  let coupure = true;
+  serveur(({ chemin, acces }) => {
+    if (chemin !== "/auth/token/refresh/") return acces === "acces-2" ? [200, { ok: true }] : [401, {}];
+    if (coupure) throw new TypeError("Network request failed");
+    return [200, neufs];
+  });
+  await expect(appeler("/a/", { schema })).rejects.toMatchObject({ genre: "reseau" });
+  expect(useJetons.getState()).toMatchObject({ etat: "connecte", jetons: vieux });
+  coupure = false;
+  await expect(appeler("/a/", { schema })).resolves.toEqual({ ok: true });
+  expect(renouvellements().map((d) => d.corps)).toEqual([{ refresh: "refresh-1" }, { refresh: "refresh-1" }]);
+});
+
 it("ferme la session si le serveur refuse de la renouveler", async () => {
   serveur(() => [401, {}]);
   await expect(appeler("/a/", { schema })).rejects.toMatchObject({ genre: "session" });

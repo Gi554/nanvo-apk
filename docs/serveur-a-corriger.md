@@ -83,6 +83,4 @@ Le serveur de test le vérifie (PR 42). Un membre qui a choisi un code dans l'ap
 **23. Corrigé sur le serveur de test (PR 50) : un envoi sans réponse de FeexPay n'est plus remboursé ni relancé à l'aveugle.**
 À faire avant la production : vérifier chez FeexPay les anciens retraits et versements échoués sans référence.
 
-**24. Une coupure pendant le renouvellement de la session déconnecte le membre.**
-Le serveur annule l'ancien jeton avant que le nouveau soit arrivé. Si la réponse se perd, l'appli n'a plus de jeton valable.
-À faire : accepter l'ancien jeton encore une minute.
+**24. Corrigé sur le serveur de test (PR 55) : une coupure pendant le renouvellement de la session ne déconnecte plus le membre.**
