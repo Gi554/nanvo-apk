@@ -67,8 +67,8 @@ async function envoyer(
 
 let renouvellement: Promise<Jetons> | null = null;
 
-// Le serveur annule un jeton de renouvellement dès qu'il a servi. Deux demandes
-// en même temps déconnecteraient le membre : il n'y en a donc jamais qu'une.
+// Une seule demande à la fois. Si la réponse se perd, on garde l'ancien jeton : le
+// serveur l'accepte encore tant que le nouveau n'a pas servi.
 function renouveler(): Promise<Jetons> {
   renouvellement ??= (async () => {
     const anciens = useJetons.getState().jetons;
