@@ -20,6 +20,7 @@ import { Choix } from "@/ui/Choix";
 import { EcranFormulaire } from "@/ui/EcranFormulaire";
 import { Ligne } from "@/ui/Ligne";
 import { Message } from "@/ui/Message";
+import { Panne } from "@/ui/Panne";
 import { Texte } from "@/ui/Texte";
 import { couleurs, espaces } from "@/ui/theme";
 
@@ -74,15 +75,12 @@ export default function Documents() {
         <ActivityIndicator accessibilityLabel={t("accueil.chargement")} color={couleurs.bissap} size="large" />
       )}
       {documents.isError && (
-        <>
-          <Message genre="erreur" texte={messageErreur(documents.error)} />
-          <Bouton
-            genre="lien"
-            titre={t("commun.reessayer")}
-            onPress={() => void documents.refetch()}
-            enCours={documents.isFetching}
-          />
-        </>
+        <Panne
+          erreur={documents.error}
+          ancien={!!documents.data && t("commun.ancien")}
+          onReessayer={() => void documents.refetch()}
+          enCours={documents.isFetching}
+        />
       )}
 
       {recus && (

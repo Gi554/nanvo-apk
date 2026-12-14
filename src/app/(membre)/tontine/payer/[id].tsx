@@ -20,6 +20,7 @@ import { EcranFormulaire } from "@/ui/EcranFormulaire";
 import { GrandMontant } from "@/ui/GrandMontant";
 import { Ligne } from "@/ui/Ligne";
 import { Message } from "@/ui/Message";
+import { Panne } from "@/ui/Panne";
 import { Texte } from "@/ui/Texte";
 import { couleurs } from "@/ui/theme";
 
@@ -76,14 +77,11 @@ function Payer({ id }: { id: number }) {
   return (
     <EcranFormulaire titre={t("part.titre")} personnage="rachidatou-sourire">
       {erreur ? (
-        <>
-          <Message genre="erreur" texte={messageErreur(erreur)} />
-          <Bouton
-            titre={t("commun.reessayer")}
-            onPress={() => lectures.forEach((lecture) => void lecture.refetch())}
-            enCours={lectures.some((lecture) => lecture.isFetching)}
-          />
-        </>
+        <Panne
+          erreur={erreur}
+          onReessayer={() => lectures.forEach((lecture) => void lecture.refetch())}
+          enCours={lectures.some((lecture) => lecture.isFetching)}
+        />
       ) : !profil.data || !tontine.data || tour === undefined ? (
         <ActivityIndicator accessibilityLabel={t("ronde.chargement")} color={couleurs.bissap} size="large" />
       ) : tour ? (

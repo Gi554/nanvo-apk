@@ -5,9 +5,8 @@ import { messageErreur } from "@/coeur/erreurs";
 import { t } from "@/coeur/textes";
 import { FormulaireObjectif } from "@/fonctionnalites/objectif/FormulaireObjectif";
 import { useModifierObjectif, useObjectifs } from "@/fonctionnalites/objectif/hooks";
-import { Bouton } from "@/ui/Bouton";
 import { EcranFormulaire } from "@/ui/EcranFormulaire";
-import { Message } from "@/ui/Message";
+import { Panne } from "@/ui/Panne";
 import { couleurs } from "@/ui/theme";
 
 export default function ModifierObjectif() {
@@ -24,12 +23,7 @@ export default function ModifierObjectif() {
       {!objectif && !error && (
         <ActivityIndicator accessibilityLabel={t("accueil.chargement")} color={couleurs.bissap} size="large" />
       )}
-      {!objectif && error && (
-        <>
-          <Message genre="erreur" texte={messageErreur(error)} />
-          <Bouton titre={t("commun.reessayer")} onPress={() => void refetch()} enCours={isFetching} />
-        </>
-      )}
+      {!objectif && error && <Panne erreur={error} onReessayer={() => void refetch()} enCours={isFetching} />}
       {objectif && (
         <FormulaireObjectif
           depart={objectif}
