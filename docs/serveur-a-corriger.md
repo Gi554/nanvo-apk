@@ -37,8 +37,7 @@ L'appli ne peut pas distinguer « solde insuffisant » de « montant trop petit 
 **10. Corrigé sur le serveur de test (PR 44) : le membre peut supprimer son compte.**
 Reste à faire avant le Play Store : fixer avec un juriste combien de temps garder l'historique et les pièces d'identité, puis les effacer à cette date. Google demande aussi une page web qui explique comment supprimer son compte.
 
-**11. `DEMO_MODE` renvoie le code de vérification dans la réponse.**
-Utile en test. À vérifier : désactivé en production.
+**11. `DEMO_MODE` renvoie le code de vérification dans la réponse.** Voir le point 25.
 
 ## Ajouté en faisant le profil
 
@@ -84,3 +83,10 @@ Le serveur de test le vérifie (PR 42). Un membre qui a choisi un code dans l'ap
 À faire avant la production : vérifier chez FeexPay les anciens retraits et versements échoués sans référence.
 
 **24. Corrigé sur le serveur de test (PR 55) : une coupure pendant le renouvellement de la session ne déconnecte plus le membre.**
+
+## Ajouté en cherchant les failles
+
+**25. Revue de sécurité du 14 décembre 2026 : six corrections sur le serveur de test (PR 56 à 61).**
+Le détail est dans ces PR, pas ici : ce dépôt est public et la production n'est pas encore à jour.
+À décider : réserver aux responsables le changement du numéro ou de l'e-mail d'un membre.
+À faire sur le site : demander le mot de passe pour changer d'e-mail.
