@@ -55,12 +55,21 @@ export async function lireObjectifs(): Promise<Objectif[] | null> {
 
 export type NouvelObjectif = { nom: string; genre: Genre; but: Montant; pour: string | null };
 
-export const creerObjectif = ({ nom, genre, but, pour }: NouvelObjectif) =>
-  appeler("/epargne/objectifs/", {
-    methode: "POST",
+const enCorps = ({ nom, genre, but, pour }: NouvelObjectif) => ({ nom, genre, montant_cible: but, date_cible: pour });
+
+export const creerObjectif = (objectif: NouvelObjectif) =>
+  appeler("/epargne/objectifs/", { methode: "POST", schema: schemaObjectif, corps: enCorps(objectif) });
+
+/** Ne touche ni à l'argent ni au coffre-fort. */
+export function modifierObjectif({ avant, apres }: { avant: Objectif; apres: NouvelObjectif }) {
+  const { date_cible, ...corps } = enCorps(apres);
+  return appeler(`/epargne/objectifs/${avant.id}/`, {
+    methode: "PATCH",
     schema: schemaObjectif,
-    corps: { nom, genre, montant_cible: but, date_cible: pour },
+    // Le serveur refuse une date passée, même inchangée : on ne l'envoie que si elle change.
+    corps: date_cible === avant.pour ? corps : { ...corps, date_cible },
   });
+}
 
 /** L'argent revient dans l'épargne libre. */
 export const supprimerObjectif = (id: number) =>

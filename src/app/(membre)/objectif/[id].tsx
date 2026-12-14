@@ -51,6 +51,11 @@ function Detail({ objectif }: { objectif: Objectif }) {
         />
       )}
       <CoffreFort objectif={objectif} />
+      <Bouton
+        genre="lien"
+        titre={t("objectif.modifier")}
+        onPress={() => router.push({ pathname: "/objectif/modifier/[id]", params: { id } })}
+      />
       {supprimer.isError && <Message genre="erreur" texte={messageErreur(supprimer.error)} />}
       {!coffre && (
         <Confirmer

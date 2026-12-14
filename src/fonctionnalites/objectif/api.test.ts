@@ -1,7 +1,7 @@
 import { ErreurApi } from "@/coeur/erreurs";
 import { lireMontant } from "@/coeur/montant";
 
-import { datesDuCoffre, datesPlusTard, lireObjectifs, parJour } from "./api";
+import { datesDuCoffre, datesPlusTard, lireObjectifs, modifierObjectif, parJour } from "./api";
 
 const mockAppeler = jest.fn();
 jest.mock("@/coeur/client", () => ({
@@ -64,4 +64,20 @@ it("repousse un coffre, sans date plus proche ni au-delà de ce que le serveur a
   expect(cas("2027-03-13", "2027-01-01")).toHaveLength(4);
   expect(cas("2031-10-13")).toEqual(["2031-11-13"]);
   expect(cas("2031-12-01")).toEqual([]);
+});
+
+it("modifie un objectif : rien sur le coffre-fort, et la date seulement si elle change", async () => {
+  mockAppeler.mockResolvedValue([{
+    id: 3, nom: "Moto", genre: "transport", montant_cible: "90000.00", date_cible: "2026-01-01", solde: "0.00",
+    est_verrouille: false, coffre_jusquau: null, ouverture_prevue_le: null,
+  }]);
+  const avant = (await lireObjectifs())![0]!;
+  const apres = { nom: "Zem", genre: "transport", but: lireMontant(80000), pour: avant.pour } as const;
+  const envoye = async (objectif: Parameters<typeof modifierObjectif>[0]["apres"]) => {
+    await modifierObjectif({ avant, apres: objectif }).catch(() => undefined);
+    return mockAppeler.mock.lastCall;
+  };
+  const corps = { nom: "Zem", genre: "transport", montant_cible: 80000 };
+  expect(await envoye(apres)).toEqual(["/epargne/objectifs/3/", expect.objectContaining({ methode: "PATCH", corps })]);
+  expect((await envoye({ ...apres, pour: null }))?.[1].corps).toEqual({ ...corps, date_cible: null });
 });
