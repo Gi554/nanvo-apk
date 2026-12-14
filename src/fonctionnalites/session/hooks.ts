@@ -77,6 +77,16 @@ export const useDeconnecter = () =>
     },
   });
 
+/** Le compte n'existe plus sur le serveur : il n'y a plus de session à fermer là-bas. */
+export const useOublierCompte = () =>
+  useMutation({
+    mutationFn: async () => {
+      await annulerRappel().catch(() => undefined);
+      await oublierJetons();
+      requetes.clear();
+    },
+  });
+
 export const useProfil = () => useQuery({ queryKey: ["profil"], queryFn: api.lireProfil });
 
 /** Ce que le membre a vraiment modifié. */

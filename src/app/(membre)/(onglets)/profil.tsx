@@ -117,6 +117,9 @@ export default function Profil() {
           onPress={() => deconnecter.mutate()}
           enCours={deconnecter.isPending}
         />
+        {membre && (
+          <Bouton genre="lien" titre={t("supprimer.titre")} onPress={() => router.push("/supprimer-compte")} />
+        )}
       </View>
     </EcranOnglet>
   );
