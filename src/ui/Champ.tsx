@@ -45,7 +45,7 @@ export function Champ({ titre, aide, erreur, prefixe, secret = false, grand = fa
             setActif(false);
             reste.onBlur?.(e);
           }}
-          style={[styles.saisie, grand && styles.grand]}
+          style={[styles.saisie, grand && styles.grand, reste.multiline && styles.long]}
         />
         {secret && (
           <Pressable accessibilityRole="button" onPress={() => setVisible(!visible)} style={styles.oeil}>
@@ -89,6 +89,7 @@ const styles = StyleSheet.create({
     color: couleurs.nuit,
   },
   grand: { fontFamily: polices.titre, fontSize: 28, letterSpacing: 6 },
+  long: { minHeight: 140, paddingVertical: espaces.m, lineHeight: 26 },
   oeil: { minHeight: 48, paddingHorizontal: espaces.m, justifyContent: "center" },
   aide: { fontSize: 16, lineHeight: 22 },
 });
