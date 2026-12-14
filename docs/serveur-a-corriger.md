@@ -16,13 +16,11 @@ L'appli l'envoie. Reste à faire : l'ajouter au site.
 
 ## Avant les premiers utilisateurs
 
-**5. La session dure 8 heures, même si on utilise l'appli.**
-L'échéance est fixée à la connexion et ne bouge plus. Le membre devrait retaper son mot de passe chaque jour.
-À faire : une session longue pour l'appli (30 jours sans activité), protégée par le verrouillage du téléphone.
+**5. Corrigé sur le serveur de test (PR 51) : la session de l'appli dure 30 jours et repart à chaque usage.**
+Le site et l'équipe Nanvo gardent 8 heures.
 
-**6. Les limites d'essais sont comptées par adresse internet.**
-10 vérifications de code par heure et par adresse. Les opérateurs mobiles partagent souvent une adresse entre beaucoup de clients : de vrais membres peuvent être bloqués par d'autres.
-À faire : compter par numéro de téléphone, avec une limite plus large par adresse.
+**6. Corrigé sur le serveur de test (PR 52) : les essais sont comptés par numéro, avec une limite large par adresse.**
+Avant, changer l'en-tête `X-Forwarded-For` suffisait aussi pour échapper à toutes les limites.
 
 **7. Les notifications ne marchent que dans un navigateur.**
 À faire : accepter les jetons de notification Android.
@@ -54,24 +52,19 @@ Reste à décider : un délai après une réinitialisation du mot de passe.
 **14. Corrigé sur le serveur de test (PR 40 et 41) : on entre avec un code secret, puis l'accord de l'organisateur.**
 Reste à faire : passer la correction en production, et changer le bouton « Rejoindre » du site, qui utilise encore le numéro.
 
-**15. L'organisateur ne peut pas retirer un membre avant le démarrage.**
-À faire : une adresse pour exclure un membre tant que la tontine n'a pas démarré.
+**15. Corrigé sur le serveur de test (PR 53) : l'organisateur peut retirer un membre avant le démarrage.**
 
-**16. La commission sur les cagnottes n'est annoncée nulle part avant le versement.**
-Elle est à 0 aujourd'hui (`NANVO_COMMISSION_POURCENTAGE`). Si elle change, les membres verraient « cagnotte 15 000 FCFA » et recevraient moins.
-À faire : la donner dans `GET /tontines/<id>/`, et la figer au démarrage de la tontine.
+**16. Corrigé sur le serveur de test (PR 53) : la commission est dans `GET /tontines/<id>/`, et figée au démarrage.**
 
-**17. `POST /tontines/<id>/cotiser/` accepte un paiement avant le démarrage.**
-Ce paiement n'est rattaché à aucun tour, donc à aucune cagnotte. L'appli ne le propose pas.
-À faire : refuser tant que la tontine n'a pas démarré.
+**17. Corrigé sur le serveur de test (PR 53) : payer une tontine avant son démarrage est refusé.**
+À faire avant la production : chercher les cotisations validées sans tour, hors épargne personnelle, et rendre cet argent.
 
 ## Ajouté en faisant les retraits
 
 **18. Corrigé sur le serveur de test (PR 49).** Voir le point 2.
 
-**19. Le serveur accepte un retrait sans réseau Mobile Money.**
-L'envoi échoue alors après la validation par l'équipe. L'appli demande le réseau avant.
-À faire : refuser la demande tant que `reseau_mobile_money` est vide.
+**19. Corrigé sur le serveur de test (PR 54) : on n'envoie plus d'argent sur un réseau non choisi.**
+Le serveur mettait MTN par défaut. Un paiement réussi confirme maintenant le réseau du membre ; sinon il doit le choisir avant de retirer.
 
 ## Ajouté en faisant l'attestation
 
@@ -84,3 +77,12 @@ Reste à faire : la servir sous une adresse `nanvo.app`, qui inspire plus confia
 **22. Le site ne demande pas le code de retrait.**
 Le serveur de test le vérifie (PR 42). Un membre qui a choisi un code dans l'appli ne peut plus retirer depuis le site. Un membre sans code peut encore retirer sans rien prouver.
 À faire : demander le code sur le site, ou y enlever le retrait, puis mettre `RETRAIT_CODE_OBLIGATOIRE=True` sur le serveur.
+
+## Ajouté en corrigeant les envois d'argent
+
+**23. Corrigé sur le serveur de test (PR 50) : un envoi sans réponse de FeexPay n'est plus remboursé ni relancé à l'aveugle.**
+À faire avant la production : vérifier chez FeexPay les anciens retraits et versements échoués sans référence.
+
+**24. Une coupure pendant le renouvellement de la session déconnecte le membre.**
+Le serveur annule l'ancien jeton avant que le nouveau soit arrivé. Si la réponse se perd, l'appli n'a plus de jeton valable.
+À faire : accepter l'ancien jeton encore une minute.
