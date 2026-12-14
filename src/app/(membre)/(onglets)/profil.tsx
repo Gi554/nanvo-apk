@@ -105,6 +105,7 @@ export default function Profil() {
               onPress={() => router.push("/documents")}
             />
             {codeRetrait.data && <LigneMenu nom={t("codeRetrait.titre")} onPress={() => router.push("/code-retrait")} />}
+            <LigneMenu nom={t("numero.titre")} onPress={() => router.push("/changer-numero")} />
             <LigneMenu nom={t("profil.motDePasse")} onPress={() => router.push("/mot-de-passe")} />
             <LigneMenu nom={t("aide.titre")} onPress={() => router.push("/aide")} />
           </View>

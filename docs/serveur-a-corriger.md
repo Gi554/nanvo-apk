@@ -46,13 +46,10 @@ Utile en test. À vérifier : désactivé en production.
 
 ## Ajouté en faisant le profil
 
-**12. Le numéro de téléphone se change sans code. À corriger avant tout paiement réel.**
-`PATCH /profil/` accepte un nouveau `phone` sans le vérifier, et les retraits comme les cagnottes partent vers ce numéro. Un téléphone laissé déverrouillé suffit pour détourner l'argent. L'appli n'envoie jamais ce champ, mais le serveur l'accepte toujours.
-À faire : refuser `phone` dans `PATCH /profil/`, et créer un changement de numéro avec mot de passe et code envoyé au nouveau numéro.
+**12. Corrigé sur le serveur de test (PR 47) : changer de numéro demande le mot de passe et un code envoyé au nouveau numéro.**
+Reste à décider : un délai après une réinitialisation du mot de passe.
 
-**13. Changer de mot de passe laisse les autres téléphones connectés.**
-À faire : fermer les autres sessions dans `password_change`. Même chose
-quand le mot de passe est oublié, dans `password_reset_confirm`.
+**13. Corrigé sur le serveur de test (PR 46) : un nouveau mot de passe déconnecte les autres appareils.**
 
 ## Ajouté en faisant les tontines
 
