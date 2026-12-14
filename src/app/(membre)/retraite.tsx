@@ -4,6 +4,7 @@ import { ActivityIndicator, View } from "react-native";
 import { messageErreur } from "@/coeur/erreurs";
 import { ecrireMontant } from "@/coeur/montant";
 import { t } from "@/coeur/textes";
+import { EtSi } from "@/fonctionnalites/retraite/EtSi";
 import { useEstimation } from "@/fonctionnalites/retraite/hooks";
 import { useProfil } from "@/fonctionnalites/session/hooks";
 import { Bouton } from "@/ui/Bouton";
@@ -71,6 +72,7 @@ export default function Retraite() {
           <Message genre="info" texte={t("retraite.estimation")} />
         </>
       )}
+      {x && x.annees > 0 && <EtSi estimation={x} />}
     </EcranFormulaire>
   );
 }
