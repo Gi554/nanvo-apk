@@ -26,7 +26,7 @@ const relire = () => requetes.invalidateQueries({ queryKey: ["epargne"] });
 export function useDemanderRetrait() {
   const mutation = useMutation({
     mutationKey: CLE_ENVOI,
-    mutationFn: async (demande: api.Demande) => {
+    mutationFn: async (demande: api.DemandeSignee) => {
       // L'empreinte est redemandée même si l'appli vient d'être ouverte (règle « Sécurité », point 4).
       if ((await demanderEmpreinte(t("retirer.empreinte"))) === "non") throw new EmpreinteRefusee();
       await api.demanderRetrait(demande);

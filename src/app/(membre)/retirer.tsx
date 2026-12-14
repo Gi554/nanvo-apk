@@ -6,6 +6,8 @@ import { messageErreur } from "@/coeur/erreurs";
 import { ecrireMontant, lireMontant } from "@/coeur/montant";
 import { ecrireTelephone } from "@/coeur/telephone";
 import { t } from "@/coeur/textes";
+import { LONGUEUR, refusDuCode } from "@/fonctionnalites/codeRetrait/api";
+import { useEtatCode } from "@/fonctionnalites/codeRetrait/hooks";
 import { RetraitIncertain } from "@/fonctionnalites/retrait/api";
 import {
   EmpreinteRefusee,
@@ -42,11 +44,13 @@ export default function Retirer() {
   const retraits = useRetraits();
   const calcul = useCalculer();
   const { demander, enCours, erreur } = useDemanderRetrait();
+  const etatCode = useEtatCode();
   const [chiffres, setChiffres] = useState("");
+  const [code, setCode] = useState("");
   const [essaye, setEssaye] = useState(false);
 
-  if (!profil.data || !conditions.data) {
-    const panne = profil.error ?? conditions.error;
+  if (!profil.data || !conditions.data || etatCode.data === undefined) {
+    const panne = profil.error ?? conditions.error ?? etatCode.error;
     return (
       <EcranFormulaire titre={t("retirer.titre")} personnage="mama-adjo-sourire">
         {panne ? (
@@ -57,8 +61,9 @@ export default function Retirer() {
               onPress={() => {
                 void profil.refetch();
                 void conditions.refetch();
+                void etatCode.refetch();
               }}
-              enCours={profil.isFetching || conditions.isFetching}
+              enCours={profil.isFetching || conditions.isFetching || etatCode.isFetching}
             />
           </>
         ) : (
@@ -73,9 +78,14 @@ export default function Retirer() {
 
   if (calcul.data) {
     const { montant, retenue, recu } = calcul.data;
+    // Null : le serveur ne demande pas encore de code.
+    const avecCode = etatCode.data !== null;
+    // Montré sous le champ du code, là où le membre regarde.
+    const codeRefuse = refusDuCode(erreur);
+    const aChoisir = etatCode.data !== null && (!etatCode.data.defini || etatCode.data.bloque);
     return (
       <EcranFormulaire titre={t("poser.verifier")} personnage="rachidatou-neutre" onRetour={() => calcul.reset()}>
-        {erreur && !enCours && <Message genre="erreur" texte={messageRetrait(erreur)} />}
+        {erreur && !enCours && !codeRefuse && <Message genre="erreur" texte={messageRetrait(erreur)} />}
         {enCours && <Message genre="info" texte={t("retirer.envoi")} />}
         <View>
           <Texte>{t("retirer.recevez")}</Texte>
@@ -97,11 +107,52 @@ export default function Retirer() {
           />
         )}
         <Texte>{t("retirer.explication")}</Texte>
-        <Bouton
-          titre={t("retirer.bouton")}
-          enCours={enCours}
-          onPress={() => demander({ montant, objectif }, { onSuccess: () => router.replace("/retraits") })}
-        />
+        {aChoisir ? (
+          <>
+            <Message genre="info" texte={t(etatCode.data?.bloque ? "retirer.code.bloque" : "retirer.code.absent")} />
+            <Bouton titre={t("retirer.code.choisir")} onPress={() => router.push("/code-retrait")} />
+          </>
+        ) : (
+          <>
+            {avecCode && (
+              <Champ
+                grand
+                secret
+                titre={t("retirer.code")}
+                value={code}
+                erreur={erreur && codeRefuse && !code && !enCours ? messageErreur(erreur) : null}
+                onChangeText={(texte) => setCode(texte.replace(/\D/g, "").slice(0, LONGUEUR))}
+                keyboardType="number-pad"
+                autoComplete="off"
+                importantForAutofill="no"
+              />
+            )}
+            <Bouton
+              titre={t("retirer.bouton")}
+              enCours={enCours}
+              inactif={avecCode && code.length !== LONGUEUR}
+              onPress={() =>
+                demander(
+                  { montant, objectif, code: avecCode ? code : null },
+                  {
+                    onSuccess: () => router.replace("/retraits"),
+                    onError: (refus) => {
+                      if (refusDuCode(refus)) setCode("");
+                    },
+                  },
+                )
+              }
+            />
+            {avecCode && (
+              <Bouton
+                genre="lien"
+                titre={t("retirer.code.oublie")}
+                onPress={() => router.push("/code-retrait")}
+                inactif={enCours}
+              />
+            )}
+          </>
+        )}
       </EcranFormulaire>
     );
   }
