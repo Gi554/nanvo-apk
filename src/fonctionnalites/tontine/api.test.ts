@@ -46,6 +46,12 @@ it("montre le code et les demandes à la personne qui organise", async () => {
   });
 });
 
+it("dit à la personne qui organise qui empêche le démarrage", async () => {
+  serveur({ "/tontines/2/": brute(2, "Marché", { sans_piece_validee: [1] }), "/tontines/3/": brute(3, "Famille") });
+  expect((await lireTontine(2)).sansIdentite.map(({ id }) => id)).toEqual([1]);
+  expect((await lireTontine(3)).sansIdentite).toEqual([]);
+});
+
 it.each([["accepter", true], ["refuser", false]])("sait %s une demande", async (action, accepter) => {
   serveur({ [`/tontines/2/demandes/4/${action}/`]: brute(2, "Marché", { code_invitation: null }) });
   expect(await repondreDemande({ tontine: 2, membre: 4, accepter })).toMatchObject({ code: null, demandes: [] });
