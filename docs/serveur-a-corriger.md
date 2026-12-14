@@ -93,8 +93,9 @@ Avant la production : mettre les responsables dans le groupe « Support Lead »,
 
 ## Pièce d'identité
 
-**26. Règle décidée le 14 décembre 2026 : pièce envoyée avant de cotiser, validée avant toute sortie d'argent.**
-- Sur le serveur de test (PR 64) : il faut avoir envoyé sa pièce pour cotiser, créer une tontine ou y entrer.
+**26. Règle décidée le 14 décembre 2026 : pièce envoyée pour entrer dans une tontine, validée dès que de l'argent bouge.**
+- Sur le serveur de test (PR 64) : il faut avoir envoyé sa pièce pour créer une tontine ou y entrer.
+- Sur le serveur de test : il faut une pièce validée pour cotiser (PR « demander une pièce validée pour cotiser »).
 - Sur le serveur de test (PR 65) : il faut une pièce validée pour retirer ou recevoir la cagnotte.
 - L'équipe vérifie les pièces sur le site, dans `/backoffice/kyc` (nanvo_backend PR 34, nanvo-frontend PR 32). Il faut être dans le groupe « Conformité KYC ».
 

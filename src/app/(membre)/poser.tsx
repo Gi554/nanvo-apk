@@ -9,7 +9,7 @@ import { t } from "@/coeur/textes";
 import { MONTANT_MINIMUM, PaiementIncertain, RESEAUX, type Reseau } from "@/fonctionnalites/cotisation/api";
 import { usePoserPiece } from "@/fonctionnalites/cotisation/hooks";
 import { usePieces } from "@/fonctionnalites/epargne/hooks";
-import { AvecPieceEnvoyee } from "@/fonctionnalites/identite/PieceRequise";
+import { AvecPiece } from "@/fonctionnalites/identite/PieceRequise";
 import { useObjectifs } from "@/fonctionnalites/objectif/hooks";
 import { useProfil } from "@/fonctionnalites/session/hooks";
 import { Bouton } from "@/ui/Bouton";
@@ -144,8 +144,8 @@ function Formulaire() {
 
 export default function Poser() {
   return (
-    <AvecPieceEnvoyee titre={t("poser.titre")}>
+    <AvecPiece pour="cotiser" titre={t("poser.titre")}>
       <Formulaire />
-    </AvecPieceEnvoyee>
+    </AvecPiece>
   );
 }
