@@ -8,6 +8,7 @@ import { ecrireTelephone } from "@/coeur/telephone";
 import { t } from "@/coeur/textes";
 import { LONGUEUR, refusDuCode } from "@/fonctionnalites/codeRetrait/api";
 import { useEtatCode } from "@/fonctionnalites/codeRetrait/hooks";
+import { PieceRequise } from "@/fonctionnalites/identite/PieceRequise";
 import { RetraitIncertain } from "@/fonctionnalites/retrait/api";
 import {
   EmpreinteRefusee,
@@ -71,7 +72,7 @@ export default function Retirer() {
     );
   }
 
-  const { minimum, solde, taux, ageRetraite } = conditions.data;
+  const { minimum, solde, taux, ageRetraite, manque } = conditions.data;
   const { phone, reseau_mobile_money: reseau, date_naissance: naissance } = profil.data;
 
   if (calcul.data) {
@@ -163,7 +164,8 @@ export default function Retirer() {
         ? `${t("retirer.maximum")} ${ecrireMontant(solde)}.`
         : null;
   const encours = retraits.data?.some(({ etat }) => etat === "demande" || etat === "envoi" || etat === "bloque");
-  const possible = solde >= minimum;
+  const suffisant = solde >= minimum;
+  const possible = suffisant && !manque;
 
   return (
     <EcranFormulaire titre={t("retirer.titre")} personnage="mama-adjo-sourire">
@@ -175,13 +177,14 @@ export default function Retirer() {
       )}
       <View>
         {nom && <Texte genre="fort">{nom}</Texte>}
-        <Texte>{t("retirer.disponible")}</Texte>
+        <Texte>{t(manque ? "retirer.epargne" : "retirer.disponible")}</Texte>
         <GrandMontant montant={solde} couleur="nuit" />
       </View>
       {objectif === null && objectifs?.some((x) => x.solde > 0) && (
         <Message genre="info" texte={t("retirer.horsObjectifs")} />
       )}
-      {!possible && <Message genre="info" texte={`${t("retirer.minimum")} ${ecrireMontant(minimum)}.`} />}
+      {suffisant && manque && <PieceRequise manque={manque} pour="sortir" />}
+      {!suffisant && <Message genre="info" texte={`${t("retirer.minimum")} ${ecrireMontant(minimum)}.`} />}
       {possible && !reseau && (
         <>
           <Message genre="erreur" texte={t("retirer.sansReseau")} />
