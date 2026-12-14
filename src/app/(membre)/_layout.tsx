@@ -33,6 +33,7 @@ export default function Groupe() {
       <Stack.Screen name="modifier-profil" />
       <Stack.Screen name="mot-de-passe" />
       <Stack.Screen name="supprimer-compte" />
+      <Stack.Screen name="changer-numero" />
       <Stack.Screen name="code-retrait" />
     </Stack>
   );
