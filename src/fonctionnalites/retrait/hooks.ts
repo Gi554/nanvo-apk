@@ -1,5 +1,7 @@
 import { useIsMutating, useMutation, useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 
+import { suivreEnvoi } from "@/coeur/cleEnvoi";
 import { demanderEmpreinte } from "@/coeur/empreinte";
 import { requetes } from "@/coeur/requetes";
 import { t } from "@/coeur/textes";
@@ -24,13 +26,17 @@ export class EmpreinteRefusee extends Error {
 const relire = () => requetes.invalidateQueries({ queryKey: ["epargne"] });
 
 export function useDemanderRetrait() {
+  const [envoi] = useState(suivreEnvoi);
   const mutation = useMutation({
     mutationKey: CLE_ENVOI,
     mutationFn: async (demande: api.DemandeSignee) => {
       // L'empreinte est redemandée même si l'appli vient d'être ouverte (règle « Sécurité », point 4).
       if ((await demanderEmpreinte(t("retirer.empreinte"))) === "non") throw new EmpreinteRefusee();
-      await api.demanderRetrait(demande);
+      // Sans le code : le corriger ne fait pas un autre retrait.
+      const { montant, objectif } = demande;
+      await api.demanderRetrait(demande, envoi.cle({ montant, objectif }));
     },
+    onSuccess: envoi.fini,
     onSettled: relire,
   });
   const enCours = useIsMutating({ mutationKey: CLE_ENVOI }) > 0;

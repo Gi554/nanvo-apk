@@ -74,6 +74,7 @@ const patienter = (duree: number) => new Promise((suite) => setTimeout(suite, du
 type Envoi = {
   chemin: string;
   corps: Record<string, unknown>;
+  cle?: string;
   /** Nombre de cotisations à relire pour retrouver un paiement dont la réponse s'est perdue. */
   lues: number;
   /** Cotisations d'avant l'envoi, qui ne peuvent pas être celle qu'on cherche. */
@@ -88,12 +89,12 @@ type Envoi = {
  * Si la réponse se perd, on ne renvoie rien : on cherche dans les cotisations
  * celle qui a changé depuis l'envoi.
  */
-async function envoyer({ chemin, corps, lues, ancienne, possible }: Envoi): Promise<number> {
+async function envoyer({ chemin, corps, cle, lues, ancienne, possible }: Envoi): Promise<number> {
   // Si cette lecture échoue, rien n'est parti : l'erreur remonte telle quelle.
   const connues = new Set((await lirePieces(lues)).filter(ancienne).map((piece) => piece.id));
 
   try {
-    return (await appeler(chemin, { methode: "POST", corps, schema: schemaSuivi, delai: DELAI_PAIEMENT })).id;
+    return (await appeler(chemin, { methode: "POST", corps, cle, schema: schemaSuivi, delai: DELAI_PAIEMENT })).id;
   } catch (erreur) {
     const perdue =
       erreur instanceof ErreurApi && ["reseau", "serveur", "inattendu"].includes(erreur.genre);
@@ -109,13 +110,14 @@ async function envoyer({ chemin, corps, lues, ancienne, possible }: Envoi): Prom
   throw new PaiementIncertain();
 }
 
-/** Le serveur crée une cotisation à chaque envoi : celle qu'on cherche n'existait pas avant. */
+/** Le serveur crée une cotisation par clé d'envoi : celle qu'on cherche n'existait pas avant. */
 type NouvellePiece = { montant: Montant; reseau: Reseau; objectif?: number | null };
 
-export const poserPiece = ({ montant, reseau, objectif = null }: NouvellePiece) =>
+export const poserPiece = ({ montant, reseau, objectif = null }: NouvellePiece, cle?: string) =>
   envoyer({
     chemin: "/epargne/cotiser/",
     corps: { montant, reseau, ...(objectif !== null && { objectif }) },
+    cle,
     lues: 20,
     ancienne: () => true,
     possible: (piece) => piece.tontine === null && piece.montant === montant && piece.numeroObjectif === objectif,

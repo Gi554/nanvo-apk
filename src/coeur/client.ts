@@ -17,6 +17,8 @@ type Options<S extends z.ZodType> = {
   delai?: number;
   /** Rend le contenu du fichier tel quel, pour un PDF. */
   brut?: boolean;
+  /** Voir `cleEnvoi.ts` : le même envoi reçu deux fois par le serveur n'est traité qu'une fois. */
+  cle?: string;
 };
 
 async function envoyer(
@@ -26,6 +28,7 @@ async function envoyer(
   acces?: string,
   delai = DELAI,
   brut = false,
+  cle?: string,
 ): Promise<{ statut: number; ok: boolean; contenu: unknown }> {
   const arret = new AbortController();
   const minuteur = setTimeout(() => arret.abort(), delai);
@@ -37,6 +40,7 @@ async function envoyer(
         // Pour une photo, fetch écrit lui-même le type et la limite entre les parties.
         ...(corps && !(corps instanceof FormData) && { "Content-Type": "application/json" }),
         ...(acces && { Authorization: `Bearer ${acces}` }),
+        ...(cle && { "Idempotency-Key": cle }),
       },
       body: corps instanceof FormData ? corps : corps && JSON.stringify(corps),
       signal: arret.signal,
@@ -91,18 +95,18 @@ function renouveler(): Promise<Jetons> {
  */
 export async function appeler<S extends z.ZodType>(
   chemin: string,
-  { schema, methode = "GET", corps, connecte = true, delai, brut }: Options<S>,
+  { schema, methode = "GET", corps, connecte = true, delai, brut, cle }: Options<S>,
 ): Promise<z.infer<S>> {
   const lireCorps = () => (typeof corps === "function" ? corps() : corps);
   const jetons = connecte ? useJetons.getState().jetons : null;
   if (connecte && !jetons) throw new ErreurApi("session");
 
-  let reponse = await envoyer(chemin, methode, lireCorps(), jetons?.access, delai, brut);
+  let reponse = await envoyer(chemin, methode, lireCorps(), jetons?.access, delai, brut, cle);
   if (reponse.statut === 401 && jetons) {
     // Une autre demande a pu renouveler le jeton pendant celle-ci.
     const actuels = useJetons.getState().jetons;
     const frais = actuels && actuels.access !== jetons.access ? actuels : await renouveler();
-    reponse = await envoyer(chemin, methode, lireCorps(), frais.access, delai, brut);
+    reponse = await envoyer(chemin, methode, lireCorps(), frais.access, delai, brut, cle);
     if (reponse.statut === 401) {
       await oublierJetons({ expiree: true });
       throw new ErreurApi("session", 401);
