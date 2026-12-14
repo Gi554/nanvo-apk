@@ -31,6 +31,11 @@ export function LigneTontine({ tontine, onPress }: { tontine: ResumeTontine; onP
         <Texte style={styles.petit}>
           {ecrireNombre(tontine.nombre)} · {t(`tontine.${tontine.etat}`).toLowerCase()}
         </Texte>
+        {tontine.aRepondre > 0 && (
+          <Texte genre="fort" couleur="bissap" style={styles.petit}>
+            {tontine.aRepondre} {t(tontine.aRepondre > 1 ? "demandes.pluriel" : "demandes.une")}
+          </Texte>
+        )}
       </View>
       <Svg width={20} height={20} viewBox="0 0 24 24">
         <Path d="M9 4L17 12L9 20" stroke={couleurs.bissap} strokeWidth={3} fill="none" />

@@ -63,6 +63,7 @@ export default function Accueil() {
   const solde = epargne.data?.solde ?? null;
   const identite = documents.data?.etat;
   const enCours = tontines.data?.filter((tontine) => tontine.etat === "enCours").slice(0, 2) ?? [];
+  const aRepondre = tontines.data?.filter((tontine) => tontine.aRepondre > 0) ?? [];
   const erreur = epargne.error ?? pieces.error;
   const lectures = [epargne, pieces, objectifs, tontines, documents, profil];
   const recharge = epargne.isRefetching || pieces.isRefetching;
@@ -134,6 +135,13 @@ export default function Accueil() {
             onPress={() => router.push("/documents")}
           />
         )}
+        {aRepondre.map(({ id, nom }) => (
+          <LigneMenu
+            key={id}
+            nom={`${t("accueil.demande")} ${nom}`}
+            onPress={() => router.push({ pathname: "/tontine/[id]", params: { id } })}
+          />
+        ))}
         {enCours.map((tontine) => (
           <CarteTontine key={tontine.id} tontine={tontine} moi={profil.data?.id} />
         ))}

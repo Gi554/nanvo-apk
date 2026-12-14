@@ -1,12 +1,14 @@
 import { Redirect, router, useLocalSearchParams } from "expo-router";
-import { ActivityIndicator, Share, View } from "react-native";
+import { ActivityIndicator, View } from "react-native";
 
 import { messageErreur } from "@/coeur/erreurs";
 import { ecrireMontant } from "@/coeur/montant";
 import { t } from "@/coeur/textes";
 import { useProfil } from "@/fonctionnalites/session/hooks";
 import type { Tontine } from "@/fonctionnalites/tontine/api";
+import { Demandes } from "@/fonctionnalites/tontine/Demandes";
 import { useFermerTontine, useQuitterTontine, useTontine } from "@/fonctionnalites/tontine/hooks";
+import { Invitation } from "@/fonctionnalites/tontine/Invitation";
 import { ListeMembres } from "@/fonctionnalites/tontine/ListeMembres";
 import { Preparation } from "@/fonctionnalites/tontine/Preparation";
 import { Ronde } from "@/fonctionnalites/tontine/Ronde";
@@ -19,12 +21,6 @@ import { Texte } from "@/ui/Texte";
 import { couleurs } from "@/ui/theme";
 
 const versTontines = () => (router.canGoBack() ? router.back() : router.replace("/tontines"));
-
-// Le membre choisit lui-même l'appli et la personne. S'il renonce, il n'y a rien à faire.
-const inviter = ({ nom, id }: Tontine) =>
-  Share.share({ message: `${t("tontine.inviter.debut")} « ${nom} » ${t("tontine.inviter.fin")} ${id}` }).catch(
-    () => undefined,
-  );
 
 function Contenu({ tontine }: { tontine: Tontine }) {
   const moi = useProfil().data?.id;
@@ -45,15 +41,9 @@ function Contenu({ tontine }: { tontine: Tontine }) {
         <Ligne nom={t("tontine.part")} valeur={ecrireMontant(tontine.part)} />
         <Ligne nom={t("tontine.rythme")} valeur={t(`frequence.${tontine.frequence}`)} />
         {tontine.nombre > 1 && <Ligne nom={t("tontine.cagnotte")} valeur={ecrireMontant(tontine.cagnotte)} />}
-        {preparation && <Ligne nom={t("tontine.numero")} valeur={String(tontine.id)} />}
       </View>
-      {preparation && (
-        <Bouton
-          genre={tontine.nombre > 1 ? "lien" : "principal"}
-          titre={t("tontine.inviter")}
-          onPress={() => void inviter(tontine)}
-        />
-      )}
+      <Demandes tontine={tontine} />
+      {tontine.code && <Invitation id={tontine.id} nom={tontine.nom} code={tontine.code} />}
       {preparation && <ListeMembres membres={tontine.membres} moi={moi} />}
       {preparation && moi !== undefined && <Preparation tontine={tontine} jOrganise={jOrganise} />}
       {erreur && <Message genre="erreur" texte={messageErreur(erreur)} />}
@@ -79,7 +69,7 @@ function Contenu({ tontine }: { tontine: Tontine }) {
   );
 }
 
-function Detail({ id, bienvenue }: { id: number; bienvenue: boolean }) {
+function Detail({ id }: { id: number }) {
   const { data, error, isFetching, isRefetching, refetch } = useTontine(id);
   return (
     <EcranFormulaire
@@ -95,7 +85,6 @@ function Detail({ id, bienvenue }: { id: number; bienvenue: boolean }) {
           <Bouton genre="lien" titre={t("commun.reessayer")} onPress={() => void refetch()} enCours={isFetching} />
         </>
       )}
-      {bienvenue && data && <Message genre="info" texte={t("tontine.bienvenue")} />}
       {data && <Contenu tontine={data} />}
       {!data && !error && (
         <ActivityIndicator accessibilityLabel={t("tontines.chargement")} color={couleurs.bissap} size="large" />
@@ -105,6 +94,6 @@ function Detail({ id, bienvenue }: { id: number; bienvenue: boolean }) {
 }
 
 export default function EcranTontine() {
-  const { id, bienvenue } = useLocalSearchParams<{ id: string; bienvenue?: string }>();
-  return /^\d+$/.test(id) ? <Detail id={Number(id)} bienvenue={!!bienvenue} /> : <Redirect href="/tontines" />;
+  const { id } = useLocalSearchParams<{ id: string }>();
+  return /^\d+$/.test(id) ? <Detail id={Number(id)} /> : <Redirect href="/tontines" />;
 }

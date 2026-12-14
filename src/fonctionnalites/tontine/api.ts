@@ -2,7 +2,6 @@ import { z } from "zod";
 
 import { appeler } from "@/coeur/client";
 import { aujourdhui } from "@/coeur/date";
-import { ErreurApi } from "@/coeur/erreurs";
 import { lireMontant, schemaMontant, type Montant } from "@/coeur/montant";
 import { PREFIXE_EPARGNE } from "@/fonctionnalites/epargne/api";
 
@@ -16,6 +15,7 @@ const tontineBrute = z.object({
   montant_cotisation: schemaMontant,
   statut: z.enum(["active", "en_pause", "terminee"]),
   nb_membres: z.number().int(),
+  nb_demandes: z.number().int().default(0),
   est_demarree: z.boolean(),
 });
 
@@ -34,6 +34,8 @@ const lireResume = (x: z.infer<typeof tontineBrute>) => ({
   part: x.montant_cotisation,
   etat: etatTontine(x.statut, x.est_demarree),
   nombre: x.nb_membres,
+  /** Personnes qui attendent ma réponse. Toujours 0 si je n'organise pas. */
+  aRepondre: x.nb_demandes,
   /** Ce que réunit chaque tour si tout le monde paie. */
   cagnotte: lireMontant(x.montant_cotisation * x.nb_membres),
 });
@@ -56,9 +58,18 @@ const schemaMembre = z
     rang: m.ordre_passage,
   }));
 
+const schemaPersonne = z
+  .object({ id: z.number().int(), phone: z.string(), full_name: z.string().nullish() })
+  .transform((p) => ({ id: p.id, nom: p.full_name?.trim() || null, telephone: p.phone }));
+
 const schemaTontine = tontineBrute
-  .extend({ membres: z.array(schemaMembre) })
-  .transform((x) => ({ ...lireResume(x), membres: x.membres }));
+  .extend({
+    membres: z.array(schemaMembre),
+    // Donnés seulement à la personne qui organise, avant le démarrage.
+    code_invitation: z.string().nullish(),
+    demandes: z.array(schemaPersonne).default([]),
+  })
+  .transform((x) => ({ ...lireResume(x), membres: x.membres, code: x.code_invitation ?? null, demandes: x.demandes }));
 
 export type ResumeTontine = z.infer<typeof schemaResume>;
 export type Tontine = z.infer<typeof schemaTontine>;
@@ -148,24 +159,27 @@ export const lireTours = (id: number) => appeler(`/tontines/${id}/tours/`, { sch
 export const tourAPayer = (tours: Tour[], jour = aujourdhui()) =>
   tours.find((tour) => tour.etat === "collecte" && tour.debut <= jour && tour.maPart !== "payee") ?? null;
 
+/** Retire aussi une demande qui attend encore. */
 export const quitterTontine = (id: number) =>
   appeler(`/tontines/${id}/quitter/`, { methode: "POST", schema: z.unknown() });
 
 export const fermerTontine = (id: number) => appeler(`/tontines/${id}/`, { methode: "DELETE", schema: z.unknown() });
 
-export async function rejoindreTontine(id: number): Promise<Tontine> {
-  const refus = await appeler(`/tontines/${id}/rejoindre/`, { methode: "POST", schema: z.unknown() }).then(
-    () => null,
-    (erreur: unknown) => erreur,
-  );
-  // Réponse perdue ou « déjà membre » : si la tontine s'ouvre, le membre y est bien.
-  const tontine = await lireTontine(id).catch((erreur: unknown) => {
-    throw refus ?? erreur;
+const schemaDemande = z
+  .object({ tontine: z.number().int(), nom: z.string(), statut: z.string() })
+  .transform((x) => ({ tontine: x.tontine, nom: x.nom, dedans: x.statut === "active" }));
+
+/** Le code ne fait pas entrer : il envoie une demande à la personne qui organise. La répéter ne change rien. */
+export const rejoindreTontine = (code: string) =>
+  appeler("/tontines/rejoindre/", { methode: "POST", schema: schemaDemande, corps: { code } });
+
+export const lireMesDemandes = () => appeler("/tontines/demandes/", { schema: z.array(schemaDemande) });
+
+export const repondreDemande = ({ tontine, membre, accepter }: { tontine: number; membre: number; accepter: boolean }) =>
+  appeler(`/tontines/${tontine}/demandes/${membre}/${accepter ? "accepter" : "refuser"}/`, {
+    methode: "POST",
+    schema: schemaTontine,
   });
-  if (estEpargne(tontine)) {
-    // Un numéro mal tapé peut tomber sur l'épargne personnelle de quelqu'un : on en ressort aussitôt.
-    await quitterTontine(id).catch(() => undefined);
-    throw new ErreurApi("refus", 404);
-  }
-  return tontine;
-}
+
+export const changerCode = (id: number) =>
+  appeler(`/tontines/${id}/code/`, { methode: "POST", schema: schemaTontine });
