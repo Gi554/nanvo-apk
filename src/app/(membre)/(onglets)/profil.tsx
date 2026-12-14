@@ -6,6 +6,7 @@ import { ecrireDate, ecrireMois } from "@/coeur/date";
 import { messageErreur } from "@/coeur/erreurs";
 import { ecrireTelephone } from "@/coeur/telephone";
 import { t } from "@/coeur/textes";
+import { useEtatCode } from "@/fonctionnalites/codeRetrait/hooks";
 import { useDocuments } from "@/fonctionnalites/identite/hooks";
 import { useRappel } from "@/fonctionnalites/rappel/hooks";
 import { useDeconnecter, useProfil } from "@/fonctionnalites/session/hooks";
@@ -29,6 +30,7 @@ export default function Profil() {
   const documents = useDocuments();
   const deconnecter = useDeconnecter();
   const { data: heure } = useRappel();
+  const codeRetrait = useEtatCode();
   const membre = profil.data;
   const nom = membre?.full_name?.trim();
 
@@ -102,6 +104,7 @@ export default function Profil() {
               valeur={documents.data && t(`documents.${documents.data.etat}`)}
               onPress={() => router.push("/documents")}
             />
+            {codeRetrait.data && <LigneMenu nom={t("codeRetrait.titre")} onPress={() => router.push("/code-retrait")} />}
             <LigneMenu nom={t("profil.motDePasse")} onPress={() => router.push("/mot-de-passe")} />
             <LigneMenu nom={t("aide.titre")} onPress={() => router.push("/aide")} />
           </View>

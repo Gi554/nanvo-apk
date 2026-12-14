@@ -91,3 +91,7 @@ Elle montre maintenant l'épargne sans intérêts, et à part l'argent fermé au
 **21. Le QR code de l'attestation ne mène à aucune page.**
 Il contient un code, pas une adresse. Une microfinance qui le scanne avec son téléphone voit une suite de caractères.
 À faire : une page publique de vérification, et son adresse dans le QR code.
+
+**22. Le site ne demande pas le code de retrait.**
+Le serveur de test le vérifie (PR 42). Un membre qui a choisi un code dans l'appli ne peut plus retirer depuis le site. Un membre sans code peut encore retirer sans rien prouver.
+À faire : demander le code sur le site, ou y enlever le retrait, puis mettre `RETRAIT_CODE_OBLIGATOIRE=True` sur le serveur.
