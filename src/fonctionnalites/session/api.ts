@@ -93,8 +93,8 @@ export type Informations = Pick<
   | "reseau_mobile_money"
 >;
 
-/** N'envoie que ce qui a été modifié. */
-export const modifierProfil = (changements: Partial<Informations>) =>
+/** N'envoie que ce qui a été modifié, avec le mot de passe si l'email en fait partie. */
+export const modifierProfil = (changements: Partial<Informations> & { mot_de_passe?: string }) =>
   appeler("/profil/", {
     methode: "PATCH",
     schema: schemaProfil,
