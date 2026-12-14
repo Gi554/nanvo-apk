@@ -16,6 +16,7 @@ import {
   type Photo,
   type Source,
 } from "@/fonctionnalites/identite/photo";
+import { useProfil } from "@/fonctionnalites/session/hooks";
 import { Bouton } from "@/ui/Bouton";
 import { Choix } from "@/ui/Choix";
 import { EcranFormulaire } from "@/ui/EcranFormulaire";
@@ -61,11 +62,14 @@ export default function Documents() {
   // Ouvert depuis un écran qui attendait la pièce : on propose d'y retourner.
   const { suite } = useLocalSearchParams<{ suite?: string }>();
   const documents = useDocuments();
+  const { data: profil } = useProfil();
   const envoyer = useEnvoyerDocument();
   const { photo, souci, occupe, prendre, oublier } = usePhoto();
   const [type, setType] = useState<TypePiece>("cni");
 
   const recus = documents.data;
+  // L'équipe compare la pièce à ces deux informations : le serveur refuse la photo sans elles.
+  const aCompleter = !!profil && (!profil.full_name?.trim() || !profil.date_naissance);
   const raison = recus?.etat === "rejetee" ? recus.documents.find((d) => d.etat === "rejetee")?.raison : null;
   const sansReponse = envoyer.error instanceof ErreurApi && envoyer.error.genre === "reseau";
 
@@ -95,7 +99,13 @@ export default function Documents() {
           {suite && !photo && (recus.etat === "attente" || recus.etat === "validee") && (
             <Bouton titre={t("poser.continuer")} onPress={() => router.back()} />
           )}
-          {recus.etat !== "validee" && (
+          {recus.etat !== "validee" && aCompleter && (
+            <>
+              <Texte>{t("documents.aCompleter")}</Texte>
+              <Bouton titre={t("documents.completer")} onPress={() => router.push("/modifier-profil")} />
+            </>
+          )}
+          {recus.etat !== "validee" && !aCompleter && (
             <>
               {photo ? (
                 <>
