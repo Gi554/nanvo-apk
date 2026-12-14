@@ -22,6 +22,7 @@ export default function Groupe() {
       <Stack.Screen name="tontine/ordre/[id]" />
       <Stack.Screen name="tontine/payer/[id]" />
       <Stack.Screen name="historique" />
+      <Stack.Screen name="piece/[id]" />
       <Stack.Screen name="retirer" />
       <Stack.Screen name="retraits" />
       <Stack.Screen name="retraite" />

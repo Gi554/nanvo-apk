@@ -24,11 +24,15 @@ const schemaSuivi = z
     tontine_nom: z.string(),
     montant: schemaMontant,
     objectif: z.number().int().nullish(),
+    objectif_nom: z.string().nullish(),
+    payee_le: z.string().nullish(),
     statut: z.enum(["en_attente", "initiee", "validee", "echouee"]),
     transaction: z
       .object({
         statut: z.enum(["pending", "approved", "transferred", "declined", "refunded"]),
         raison_echec: z.string().nullish(),
+        reseau: z.enum(RESEAUX).nullish().catch(null),
+        reference_externe: z.string().nullish(),
       })
       .nullable(),
   })
@@ -40,7 +44,14 @@ const schemaSuivi = z
     objectif: c.objectif ?? null,
     etat: etatPaiement(c.statut, c.transaction?.statut),
     raison: lireRaison(c.transaction?.raison_echec),
+    /** Nom de la tontine ou de l'objectif, ou null pour l'épargne libre. */
+    pour: c.tontine_nom.startsWith(PREFIXE_EPARGNE) ? (c.objectif_nom ?? null) : c.tontine_nom,
+    payeLe: c.payee_le ?? null,
+    reseau: c.transaction?.reseau ?? null,
+    reference: c.transaction?.reference_externe || null,
   }));
+
+export type Suivi = z.infer<typeof schemaSuivi>;
 
 export type EtatPaiement = "attente" | "reussi" | "echoue";
 
