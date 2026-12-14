@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { ErreurApi, messageErreur } from "@/coeur/erreurs";
 import { t } from "@/coeur/textes";
+import { LONGUEUR_CODE, nettoyerCode } from "@/fonctionnalites/tontine/code";
 import { useRejoindreTontine } from "@/fonctionnalites/tontine/hooks";
 import { Bouton } from "@/ui/Bouton";
 import { Champ } from "@/ui/Champ";
@@ -10,18 +11,33 @@ import { EcranFormulaire } from "@/ui/EcranFormulaire";
 import { Message } from "@/ui/Message";
 import { Texte } from "@/ui/Texte";
 
+const versTontines = () => (router.canGoBack() ? router.back() : router.replace("/tontines"));
+
 export default function Rejoindre() {
-  const [numero, setNumero] = useState("");
+  const [code, setCode] = useState("");
   const [essaye, setEssaye] = useState(false);
   const rejoindre = useRejoindreTontine();
   const introuvable = rejoindre.error instanceof ErreurApi && rejoindre.error.statut === 404;
+  const complet = code.length === LONGUEUR_CODE;
 
   function envoyer() {
     setEssaye(true);
-    if (rejoindre.isPending || !numero) return;
-    rejoindre.mutate(Number(numero), {
-      onSuccess: ({ id }) => router.replace({ pathname: "/tontine/[id]", params: { id, bienvenue: "1" } }),
+    if (rejoindre.isPending || !complet) return;
+    rejoindre.mutate(code, {
+      onSuccess: ({ tontine, dedans }) => {
+        if (dedans) router.replace({ pathname: "/tontine/[id]", params: { id: tontine } });
+      },
     });
+  }
+
+  if (rejoindre.data && !rejoindre.data.dedans) {
+    return (
+      <EcranFormulaire titre={t("rejoindre.envoye")} personnage="afi-sourire">
+        <Texte genre="sousTitre">{rejoindre.data.nom}</Texte>
+        <Message genre="info" texte={t("rejoindre.envoye.texte")} />
+        <Bouton titre={t("rejoindre.compris")} onPress={versTontines} />
+      </EcranFormulaire>
+    );
   }
 
   return (
@@ -29,14 +45,16 @@ export default function Rejoindre() {
       <Texte>{t("rejoindre.texte")}</Texte>
       <Champ
         grand
-        titre={t("rejoindre.numero")}
-        value={numero}
+        titre={t("rejoindre.code")}
+        value={code}
         onChangeText={(texte) => {
-          setNumero(texte.replace(/\D/g, "").slice(0, 9));
+          setCode(nettoyerCode(texte));
           if (rejoindre.isError) rejoindre.reset();
         }}
-        keyboardType="number-pad"
-        erreur={essaye && !numero ? t("rejoindre.erreur") : null}
+        autoCapitalize="characters"
+        autoCorrect={false}
+        autoComplete="off"
+        erreur={essaye && !complet ? t("rejoindre.erreur") : null}
         onSubmitEditing={envoyer}
       />
       {rejoindre.isError && (

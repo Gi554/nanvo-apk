@@ -23,6 +23,11 @@ export const useFermerTontine = () => useMutation({ mutationFn: api.fermerTontin
 export const useQuitterTontine = () =>
   useMutation({ mutationFn: api.quitterTontine, onSettled: () => requetes.invalidateQueries({ queryKey: LISTE }) });
 
+export const useMesDemandes = () => useQuery({ queryKey: [...CLE, "demandes"], queryFn: api.lireMesDemandes });
+export const useRetirerDemande = () => useMutation({ mutationFn: api.quitterTontine, onSettled: relire });
+export const useRepondreDemande = () => useMutation({ mutationFn: api.repondreDemande, onSettled: relire });
+export const useChangerCode = () => useMutation({ mutationFn: api.changerCode, onSettled: relire });
+
 export const useFixerOrdre = () => useMutation({ mutationFn: api.fixerOrdre, onSettled: relire });
 export const useDemarrerTontine = () => useMutation({ mutationFn: api.demarrerTontine, onSettled: relire });
 

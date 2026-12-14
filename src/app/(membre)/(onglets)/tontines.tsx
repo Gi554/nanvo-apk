@@ -3,8 +3,9 @@ import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 import { messageErreur } from "@/coeur/erreurs";
 import { t } from "@/coeur/textes";
-import { useTontines } from "@/fonctionnalites/tontine/hooks";
+import { useMesDemandes, useTontines } from "@/fonctionnalites/tontine/hooks";
 import { LigneTontine } from "@/fonctionnalites/tontine/LigneTontine";
+import { MesDemandes } from "@/fonctionnalites/tontine/MesDemandes";
 import { Bouton } from "@/ui/Bouton";
 import { EcranOnglet } from "@/ui/EcranOnglet";
 import { Message } from "@/ui/Message";
@@ -14,7 +15,8 @@ import { couleurs, espaces } from "@/ui/theme";
 
 export default function Tontines() {
   const tontines = useTontines();
-  const recharger = () => void tontines.refetch();
+  const demandes = useMesDemandes();
+  const recharger = () => [tontines, demandes].forEach((lecture) => void lecture.refetch());
 
   return (
     <EcranOnglet
@@ -38,7 +40,8 @@ export default function Tontines() {
           <Bouton genre="lien" titre={t("commun.reessayer")} onPress={recharger} enCours={tontines.isFetching} />
         </>
       )}
-      {tontines.data?.length === 0 && (
+      <MesDemandes />
+      {tontines.data?.length === 0 && !demandes.data?.length && (
         <View style={styles.vide}>
           <Personnage nom="troupe" largeur={280} />
           <Texte style={styles.centre}>{t("tontines.vide")}</Texte>
