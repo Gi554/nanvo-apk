@@ -1,7 +1,6 @@
 import { router } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
 
-import { messageErreur } from "@/coeur/erreurs";
 import { ecrireMontant } from "@/coeur/montant";
 import { t } from "@/coeur/textes";
 import { EtSi } from "@/fonctionnalites/retraite/EtSi";
@@ -12,6 +11,7 @@ import { EcranFormulaire } from "@/ui/EcranFormulaire";
 import { GrandMontant } from "@/ui/GrandMontant";
 import { Ligne } from "@/ui/Ligne";
 import { Message } from "@/ui/Message";
+import { Panne } from "@/ui/Panne";
 import { Texte } from "@/ui/Texte";
 import { couleurs } from "@/ui/theme";
 
@@ -36,14 +36,11 @@ export default function Retraite() {
         </>
       )}
       {erreur && (
-        <>
-          <Message genre="erreur" texte={messageErreur(erreur)} />
-          <Bouton
-            titre={t("commun.reessayer")}
-            onPress={() => void (profil.data ? estimation : profil).refetch()}
-            enCours={profil.isFetching || estimation.isFetching}
-          />
-        </>
+        <Panne
+          erreur={erreur}
+          onReessayer={() => void (profil.data ? estimation : profil).refetch()}
+          enCours={profil.isFetching || estimation.isFetching}
+        />
       )}
       {!x && !erreur && !sansDate && (
         <ActivityIndicator accessibilityLabel={t("accueil.chargement")} color={couleurs.bissap} size="large" />

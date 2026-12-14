@@ -5,7 +5,6 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, useWindowDimensions,
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { messageErreur } from "@/coeur/erreurs";
 import { ecrireMontant } from "@/coeur/montant";
 import { t } from "@/coeur/textes";
 import { useVerrou } from "@/coeur/verrou";
@@ -23,10 +22,9 @@ import { useRappel } from "@/fonctionnalites/rappel/hooks";
 import { useProfil } from "@/fonctionnalites/session/hooks";
 import { CarteTontine } from "@/fonctionnalites/tontine/CarteTontine";
 import { useTontines } from "@/fonctionnalites/tontine/hooks";
-import { Bouton } from "@/ui/Bouton";
 import { LigneMenu } from "@/ui/LigneMenu";
-import { Message } from "@/ui/Message";
 import { Pagne } from "@/ui/Pagne";
+import { Panne } from "@/ui/Panne";
 import { Personnage, type NomPersonnage } from "@/ui/Personnage";
 import { PersonnageQuiParle } from "@/ui/PersonnageQuiParle";
 import { Raccourci } from "@/ui/Raccourci";
@@ -118,11 +116,12 @@ export default function Accueil() {
       <Pagne colonnes={CARREAUX} lignes={1} largeur={width} />
       <View style={styles.panneau}>
         {erreur && (
-          <>
-            {/* Des chiffres déjà reçus restent affichés, mais on dit qu'ils peuvent être dépassés. */}
-            <Message genre="erreur" texte={epargne.data ? t("accueil.ancien") : messageErreur(erreur)} />
-            <Bouton genre="lien" titre={t("commun.reessayer")} onPress={recharger} enCours={recharge} />
-          </>
+          <Panne
+            erreur={erreur}
+            ancien={!!epargne.data && t("accueil.ancien")}
+            onReessayer={recharger}
+            enCours={recharge}
+          />
         )}
         <Animated.View entering={arrivee(0)} style={styles.raccourcis}>
           <Raccourci dessin="retirer" nom={t("retirer.titre")} onPress={() => router.push("/retirer")} />

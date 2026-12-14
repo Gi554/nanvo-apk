@@ -8,10 +8,10 @@ import { ecrireTelephone } from "@/coeur/telephone";
 import { t } from "@/coeur/textes";
 import type { Retrait } from "@/fonctionnalites/retrait/api";
 import { useAnnulerRetrait, useRetraits } from "@/fonctionnalites/retrait/hooks";
-import { Bouton } from "@/ui/Bouton";
 import { Confirmer } from "@/ui/Confirmer";
 import { EcranFormulaire } from "@/ui/EcranFormulaire";
 import { Message } from "@/ui/Message";
+import { Panne } from "@/ui/Panne";
 import { Texte } from "@/ui/Texte";
 import { couleurs, espaces, type Couleur } from "@/ui/theme";
 
@@ -75,10 +75,12 @@ export default function Retraits() {
       onRecharger={() => void refetch()}
     >
       {error && (
-        <>
-          <Message genre="erreur" texte={data ? t("tontines.ancien") : messageErreur(error)} />
-          <Bouton genre="lien" titre={t("commun.reessayer")} onPress={() => void refetch()} enCours={isFetching} />
-        </>
+        <Panne
+          erreur={error}
+          ancien={!!data && t("tontines.ancien")}
+          onReessayer={() => void refetch()}
+          enCours={isFetching}
+        />
       )}
       {!data && !error && (
         <ActivityIndicator accessibilityLabel={t("accueil.chargement")} color={couleurs.bissap} size="large" />

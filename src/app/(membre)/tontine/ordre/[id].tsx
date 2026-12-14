@@ -10,6 +10,7 @@ import { nomMembre } from "@/fonctionnalites/tontine/ListeMembres";
 import { Bouton } from "@/ui/Bouton";
 import { EcranFormulaire } from "@/ui/EcranFormulaire";
 import { Message } from "@/ui/Message";
+import { Panne } from "@/ui/Panne";
 import { Texte } from "@/ui/Texte";
 import { couleurs, espaces } from "@/ui/theme";
 
@@ -70,12 +71,7 @@ function Ordre({ id }: { id: number }) {
   return (
     <EcranFormulaire titre={t("ordre.titre")} personnage="mama-adjo-sourire">
       {data && <Choisir key={data.membres.map((membre) => membre.id).join()} tontine={data} />}
-      {!data && error && (
-        <>
-          <Message genre="erreur" texte={messageErreur(error)} />
-          <Bouton titre={t("commun.reessayer")} onPress={() => void refetch()} enCours={isFetching} />
-        </>
-      )}
+      {!data && error && <Panne erreur={error} onReessayer={() => void refetch()} enCours={isFetching} />}
       {!data && !error && (
         <ActivityIndicator accessibilityLabel={t("tontines.chargement")} color={couleurs.bissap} size="large" />
       )}

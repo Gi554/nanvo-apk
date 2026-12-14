@@ -14,6 +14,7 @@ import { Champ } from "@/ui/Champ";
 import { Choix } from "@/ui/Choix";
 import { EcranFormulaire } from "@/ui/EcranFormulaire";
 import { Message } from "@/ui/Message";
+import { Panne } from "@/ui/Panne";
 import { couleurs } from "@/ui/theme";
 
 const OPTIONS_RESEAU = RESEAUX.map((valeur) => ({ valeur, texte: t(`reseau.${valeur}`) }));
@@ -106,10 +107,7 @@ export default function ModifierProfil() {
       {profil.data ? (
         <Formulaire profil={profil.data} />
       ) : profil.isError ? (
-        <>
-          <Message genre="erreur" texte={messageErreur(profil.error)} />
-          <Bouton titre={t("commun.reessayer")} onPress={() => void profil.refetch()} enCours={profil.isFetching} />
-        </>
+        <Panne erreur={profil.error} onReessayer={() => void profil.refetch()} enCours={profil.isFetching} />
       ) : (
         <ActivityIndicator accessibilityLabel={t("accueil.chargement")} color={couleurs.bissap} size="large" />
       )}

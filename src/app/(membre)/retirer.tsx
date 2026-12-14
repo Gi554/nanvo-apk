@@ -25,6 +25,7 @@ import { GrandMontant } from "@/ui/GrandMontant";
 import { Ligne } from "@/ui/Ligne";
 import { LigneMenu } from "@/ui/LigneMenu";
 import { Message } from "@/ui/Message";
+import { Panne } from "@/ui/Panne";
 import { Texte } from "@/ui/Texte";
 import { couleurs } from "@/ui/theme";
 
@@ -54,18 +55,15 @@ export default function Retirer() {
     return (
       <EcranFormulaire titre={t("retirer.titre")} personnage="mama-adjo-sourire">
         {panne ? (
-          <>
-            <Message genre="erreur" texte={messageErreur(panne)} />
-            <Bouton
-              titre={t("commun.reessayer")}
-              onPress={() => {
-                void profil.refetch();
-                void conditions.refetch();
-                void etatCode.refetch();
-              }}
-              enCours={profil.isFetching || conditions.isFetching || etatCode.isFetching}
-            />
-          </>
+          <Panne
+            erreur={panne}
+            onReessayer={() => {
+              void profil.refetch();
+              void conditions.refetch();
+              void etatCode.refetch();
+            }}
+            enCours={profil.isFetching || conditions.isFetching || etatCode.isFetching}
+          />
         ) : (
           <ActivityIndicator accessibilityLabel={t("accueil.chargement")} color={couleurs.bissap} size="large" />
         )}
