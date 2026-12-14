@@ -64,6 +64,7 @@ const routes = {
   "(membre)/modifier-profil": ecran("modifier"),
   "(membre)/mot-de-passe": ecran("mot de passe"),
   "(membre)/supprimer-compte": ecran("supprimer"),
+  "(membre)/changer-numero": ecran("numéro"),
   "(membre)/code-retrait": ecran("code de retrait"),
   "(membre)/paiement/[id]": ecran("paiement"),
   "(membre)/poser": ecran("poser"),
