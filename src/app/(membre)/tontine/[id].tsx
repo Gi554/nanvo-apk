@@ -53,7 +53,7 @@ function Contenu({ tontine }: { tontine: Tontine }) {
       {tontine.code && <Invitation id={tontine.id} nom={tontine.nom} code={tontine.code} />}
       {preparation && <ListeMembres membres={tontine.membres} moi={moi} />}
       {preparation && jOrganise && <RetirerMembre tontine={tontine} />}
-      {preparation && moi !== undefined && <Preparation tontine={tontine} jOrganise={jOrganise} />}
+      {preparation && moi !== undefined && <Preparation tontine={tontine} jOrganise={jOrganise} moi={moi} />}
       {erreur && <Message genre="erreur" texte={messageErreur(erreur)} />}
       {preparation && moi !== undefined && !jOrganise && (
         <Confirmer

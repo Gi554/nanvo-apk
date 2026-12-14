@@ -69,6 +69,7 @@ const schemaTontine = tontineBrute
     code_invitation: z.string().nullish(),
     demandes: z.array(schemaPersonne).default([]),
     taux_commission: z.coerce.number().min(0).max(100).default(0),
+    sans_piece_validee: z.array(z.number().int()).default([]),
   })
   .transform((x) => ({
     ...lireResume(x),
@@ -77,6 +78,8 @@ const schemaTontine = tontineBrute
     demandes: x.demandes,
     /** Part que Nanvo garde sur chaque cagnotte, en %. Figée au démarrage. */
     commission: x.taux_commission,
+    /** Membres qui empêchent le démarrage. Vide si je n'organise pas. */
+    sansIdentite: x.membres.filter(({ id }) => x.sans_piece_validee.includes(id)),
   }));
 
 export type ResumeTontine = z.infer<typeof schemaResume>;
