@@ -12,9 +12,7 @@ Constaté en lisant le code de `nanvo_backend` (`main`, commit 9b4876d) le 13 d�
 `POST /epargne/cotiser/` crée une nouvelle cotisation à chaque appel. Les tontines ont une protection, pas l'épargne. `POST /epargne/retraits/` a le même défaut.
 À faire : accepter un en-tête `Idempotency-Key` et renvoyer le premier résultat si la clé est déjà connue.
 
-**3. Un retrait ne demande aucune confirmation d'identité.**
-Un téléphone déverrouillé suffit. L'argent part sur le numéro du compte, ce qui limite le risque sans le supprimer.
-À faire : exiger le mot de passe ou un code personnel au moment du retrait.
+**3. Corrigé sur le serveur de test (PR 42) : un retrait demande un code à 4 chiffres.** Voir le dernier point pour le site.
 
 **4. L'attestation dit que l'épargne est « bloquée ».** Voir le point 20.
 
@@ -40,9 +38,8 @@ L'appli ne peut pas distinguer « solde insuffisant » de « montant trop petit 
 
 ## Avant le Play Store
 
-**10. Le membre ne peut pas supprimer son compte.**
-Google l'exige pour les applis qui permettent d'en créer un.
-À faire : une demande de suppression, avec le sort de l'épargne restante et les durées de conservation légales.
+**10. Corrigé sur le serveur de test (PR 44) : le membre peut supprimer son compte.**
+Reste à faire avant le Play Store : fixer avec un juriste combien de temps garder l'historique et les pièces d'identité, puis les effacer à cette date. Google demande aussi une page web qui explique comment supprimer son compte.
 
 **11. `DEMO_MODE` renvoie le code de vérification dans la réponse.**
 Utile en test. À vérifier : désactivé en production.
