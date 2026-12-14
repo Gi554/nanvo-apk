@@ -37,6 +37,8 @@ async function envoyer(
       method: methode,
       headers: {
         Accept: brut ? "*/*" : "application/json",
+        // Le serveur garde la session 30 jours, au lieu de 8 heures pour le site.
+        "X-Nanvo-Client": "android",
         // Pour une photo, fetch écrit lui-même le type et la limite entre les parties.
         ...(corps && !(corps instanceof FormData) && { "Content-Type": "application/json" }),
         ...(acces && { Authorization: `Bearer ${acces}` }),
