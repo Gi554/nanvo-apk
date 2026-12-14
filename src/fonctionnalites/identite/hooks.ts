@@ -13,5 +13,10 @@ export const useEnvoyerDocument = () =>
       api.envoyerDocument(type, await fichier(photo)),
     onSuccess: effacerPhotos,
     // Même sans réponse, la photo a pu arriver : on relit la liste dans tous les cas.
-    onSettled: () => requetes.invalidateQueries({ queryKey: ["documents"] }),
+    // Le droit de retirer en dépend aussi.
+    onSettled: () =>
+      Promise.all([
+        requetes.invalidateQueries({ queryKey: ["documents"] }),
+        requetes.invalidateQueries({ queryKey: ["epargne", "conditions"] }),
+      ]),
   });

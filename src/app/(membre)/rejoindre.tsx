@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { ErreurApi, messageErreur } from "@/coeur/erreurs";
 import { t } from "@/coeur/textes";
+import { AvecPieceEnvoyee } from "@/fonctionnalites/identite/PieceRequise";
 import { LONGUEUR_CODE, nettoyerCode } from "@/fonctionnalites/tontine/code";
 import { useRejoindreTontine } from "@/fonctionnalites/tontine/hooks";
 import { Bouton } from "@/ui/Bouton";
@@ -13,7 +14,7 @@ import { Texte } from "@/ui/Texte";
 
 const versTontines = () => (router.canGoBack() ? router.back() : router.replace("/tontines"));
 
-export default function Rejoindre() {
+function Formulaire() {
   const [code, setCode] = useState("");
   const [essaye, setEssaye] = useState(false);
   const rejoindre = useRejoindreTontine();
@@ -62,5 +63,13 @@ export default function Rejoindre() {
       )}
       <Bouton titre={t("rejoindre.bouton")} onPress={envoyer} enCours={rejoindre.isPending} />
     </EcranFormulaire>
+  );
+}
+
+export default function Rejoindre() {
+  return (
+    <AvecPieceEnvoyee titre={t("rejoindre.titre")}>
+      <Formulaire />
+    </AvecPieceEnvoyee>
   );
 }

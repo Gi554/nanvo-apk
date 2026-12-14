@@ -9,6 +9,7 @@ import { t } from "@/coeur/textes";
 import { MONTANT_MINIMUM, PaiementIncertain, RESEAUX, type Reseau } from "@/fonctionnalites/cotisation/api";
 import { usePoserPiece } from "@/fonctionnalites/cotisation/hooks";
 import { usePieces } from "@/fonctionnalites/epargne/hooks";
+import { AvecPieceEnvoyee } from "@/fonctionnalites/identite/PieceRequise";
 import { useObjectifs } from "@/fonctionnalites/objectif/hooks";
 import { useProfil } from "@/fonctionnalites/session/hooks";
 import { Bouton } from "@/ui/Bouton";
@@ -29,7 +30,7 @@ const OPTIONS_RESEAU = RESEAUX.map((valeur) => ({ valeur, texte: t(`reseau.${val
 /** L'épargne libre, dans la liste des choix. */
 const LIBRE = 0;
 
-export default function Poser() {
+function Formulaire() {
   const { objectif: demande } = useLocalSearchParams<{ objectif?: string }>();
   const { data: objectifs } = useObjectifs();
   const profil = useProfil();
@@ -138,5 +139,13 @@ export default function Poser() {
         }}
       />
     </EcranFormulaire>
+  );
+}
+
+export default function Poser() {
+  return (
+    <AvecPieceEnvoyee titre={t("poser.titre")}>
+      <Formulaire />
+    </AvecPieceEnvoyee>
   );
 }

@@ -1,3 +1,4 @@
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Image, Linking, StyleSheet, View } from "react-native";
 
@@ -57,6 +58,8 @@ function usePhoto() {
 
 export default function Documents() {
   useSansCapture();
+  // Ouvert depuis un écran qui attendait la pièce : on propose d'y retourner.
+  const { suite } = useLocalSearchParams<{ suite?: string }>();
   const documents = useDocuments();
   const envoyer = useEnvoyerDocument();
   const { photo, souci, occupe, prendre, oublier } = usePhoto();
@@ -89,6 +92,9 @@ export default function Documents() {
             genre={recus.etat === "rejetee" ? "erreur" : "info"}
             texte={[t(`documents.${recus.etat}.texte`), raison].filter(Boolean).join("\n")}
           />
+          {suite && !photo && (recus.etat === "attente" || recus.etat === "validee") && (
+            <Bouton titre={t("poser.continuer")} onPress={() => router.back()} />
+          )}
           {recus.etat !== "validee" && (
             <>
               {photo ? (
