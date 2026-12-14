@@ -13,6 +13,7 @@ import { useOuverture } from "@/ui/Ouverture";
 
 jest.mock("@/coeur/config", () => ({ SERVEUR: "https://serveur.test" }));
 jest.mock("@/coeur/empreinte", () => ({ demanderEmpreinte: jest.fn() }));
+jest.mock("@/coeur/rappel", () => ({ annulerRappel: jest.fn() }));
 jest.mock("expo-font", () => ({ useFonts: () => [true, null] }));
 
 jest.mock("react-native-reanimated", () => ({
@@ -57,6 +58,7 @@ const routes = {
   "(membre)/retraits": ecran("retraits"),
   "(membre)/retraite": ecran("retraite"),
   "(membre)/attestations": ecran("attestations"),
+  "(membre)/rappel": ecran("rappel"),
   "(membre)/aide": ecran("aide"),
   "(membre)/documents": ecran("documents"),
   "(membre)/modifier-profil": ecran("modifier"),

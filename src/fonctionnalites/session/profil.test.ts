@@ -10,6 +10,8 @@ import {
 } from "./api";
 import { changements } from "./hooks";
 
+jest.mock("@/coeur/rappel", () => ({ annulerRappel: jest.fn() }));
+
 jest.mock("@/coeur/client", () => ({ appeler: jest.fn() }));
 jest.mock("expo-secure-store", () => ({}));
 
