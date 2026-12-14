@@ -3,6 +3,7 @@ import { create } from "zustand";
 
 import { ErreurApi } from "@/coeur/erreurs";
 import { garderJetons, oublierJetons } from "@/coeur/jetons";
+import { annulerRappel } from "@/coeur/rappel";
 import { requetes } from "@/coeur/requetes";
 import { ouvrir } from "@/coeur/verrou";
 
@@ -69,6 +70,8 @@ export const useDeconnecter = () =>
     mutationFn: async () => {
       // Même sans réseau, le membre doit pouvoir fermer sa session sur ce téléphone.
       await api.deconnecter().catch(() => undefined);
+      // Le téléphone peut passer à quelqu'un d'autre.
+      await annulerRappel().catch(() => undefined);
       await oublierJetons();
       requetes.clear();
     },
@@ -95,6 +98,7 @@ export const useDeconnecterPartout = () =>
   useMutation({
     mutationFn: async () => {
       await api.deconnecterPartout();
+      await annulerRappel().catch(() => undefined);
       await oublierJetons();
       requetes.clear();
     },
