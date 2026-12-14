@@ -86,7 +86,7 @@ L'envoi échoue alors après la validation par l'équipe. L'appli demande le ré
 
 ## Ajouté en faisant l'attestation
 
-**20. L'attestation affirmait une chose fausse. Corrigé dans nanvo_backend (branche `fix/preuve-epargne`), à mettre en ligne.**
+**20. L'attestation affirmait une chose fausse. Corrigé (nanvo_backend PR 39), en ligne sur le serveur de test.**
 Elle montre maintenant l'épargne sans intérêts, et à part l'argent fermé au coffre-fort. Les anciennes attestations sont signalées à la vérification.
 
 **21. Le QR code de l'attestation ne mène à aucune page.**
