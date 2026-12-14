@@ -7,6 +7,7 @@ import { messageErreur } from "@/coeur/erreurs";
 import { ecrireTelephone } from "@/coeur/telephone";
 import { t } from "@/coeur/textes";
 import { useDocuments } from "@/fonctionnalites/identite/hooks";
+import { useRappel } from "@/fonctionnalites/rappel/hooks";
 import { useDeconnecter, useProfil } from "@/fonctionnalites/session/hooks";
 import { Bouton } from "@/ui/Bouton";
 import { EcranOnglet } from "@/ui/EcranOnglet";
@@ -27,6 +28,7 @@ export default function Profil() {
   const profil = useProfil();
   const documents = useDocuments();
   const deconnecter = useDeconnecter();
+  const { data: heure } = useRappel();
   const membre = profil.data;
   const nom = membre?.full_name?.trim();
 
@@ -90,6 +92,11 @@ export default function Profil() {
           <View>
             <LigneMenu nom={t("retraite.titre")} onPress={() => router.push("/retraite")} />
             <LigneMenu nom={t("attestations.titre")} onPress={() => router.push("/attestations")} />
+            <LigneMenu
+              nom={t("rappel.titre")}
+              valeur={heure == null ? undefined : `${heure}\u00a0h`}
+              onPress={() => router.push("/rappel")}
+            />
             <LigneMenu
               nom={t("documents.titre")}
               valeur={documents.data && t(`documents.${documents.data.etat}`)}

@@ -42,6 +42,14 @@
         }
       ],
       [
+        "expo-notifications",
+        {
+          "icon": "./assets/icone-notification.png",
+          "color": "#A80F4E",
+          "enableRemoteNotifications": false
+        }
+      ],
+      [
         "expo-image-picker",
         {
           "cameraPermission": "Nanvo utilise l’appareil photo pour photographier votre pièce d’identité.",
