@@ -13,6 +13,8 @@ import { restaurerJetons, useJetons } from "@/coeur/jetons";
 import { requetes } from "@/coeur/requetes";
 import { suivreVerrou, useVerrou } from "@/coeur/verrou";
 import { EcranVerrou } from "@/fonctionnalites/session/EcranVerrou";
+import { EcranMiseAJour } from "@/fonctionnalites/version/EcranMiseAJour";
+import { useMiseAJour } from "@/fonctionnalites/version/hooks";
 import { Ouverture, useOuverture } from "@/ui/Ouverture";
 import { couleurs, polices } from "@/ui/theme";
 
@@ -27,7 +29,9 @@ export default function Racine() {
   const etat = useJetons((s) => s.etat);
   const verrou = useVerrou((s) => s.etat);
   const levee = useOuverture((s) => s.levee);
-  const cache = etat === "connecte" && verrou !== "ouvert";
+  const miseAJour = useMiseAJour();
+  const verrouille = etat === "connecte" && verrou !== "ouvert";
+  const cache = verrouille || miseAJour !== null;
   // Si une police ne charge pas, on ouvre quand même avec celle du téléphone.
   const pret = (chargees || erreur !== null) && etat !== "chargement";
 
@@ -61,7 +65,8 @@ export default function Racine() {
         </Stack>
       </View>
       {/* L'empreinte n'est demandée qu'une fois le rideau levé. */}
-      {cache && <EcranVerrou verrouille={verrou === "verrouille" && levee} />}
+      {verrouille && !miseAJour && <EcranVerrou verrouille={verrou === "verrouille" && levee} />}
+      {miseAJour && <EcranMiseAJour adresse={miseAJour} />}
       <Ouverture />
     </QueryClientProvider>
   );

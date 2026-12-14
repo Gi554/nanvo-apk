@@ -33,8 +33,8 @@ L'échéance est fixée à la connexion et ne bouge plus. Le membre devrait reta
 L'appli ne peut pas distinguer « solde insuffisant » de « montant trop petit » ni traduire.
 À faire : ajouter un champ `code` stable à côté de `detail`.
 
-**9. Rien ne permet d'imposer une mise à jour.**
-À faire : une adresse qui renvoie la version minimale acceptée.
+**9. Corrigé sur le serveur de test (PR 45) : `APP_VERSION_MINIMALE` impose une mise à jour.**
+À chaque livraison de l'appli, il faut augmenter `versionCode` dans `app.json`, sinon le réglage ne sert à rien.
 
 ## Avant le Play Store
 
@@ -85,9 +85,8 @@ L'envoi échoue alors après la validation par l'équipe. L'appli demande le ré
 **20. L'attestation affirmait une chose fausse. Corrigé (nanvo_backend PR 39), en ligne sur le serveur de test.**
 Elle montre maintenant l'épargne sans intérêts, et à part l'argent fermé au coffre-fort. Les anciennes attestations sont signalées à la vérification.
 
-**21. Le QR code de l'attestation ne mène à aucune page.**
-Il contient un code, pas une adresse. Une microfinance qui le scanne avec son téléphone voit une suite de caractères.
-À faire : une page publique de vérification, et son adresse dans le QR code.
+**21. Corrigé sur le serveur de test (PR 43) : le QR code ouvre une page de vérification.**
+Reste à faire : la servir sous une adresse `nanvo.app`, qui inspire plus confiance que celle de l'API.
 
 **22. Le site ne demande pas le code de retrait.**
 Le serveur de test le vérifie (PR 42). Un membre qui a choisi un code dans l'appli ne peut plus retirer depuis le site. Un membre sans code peut encore retirer sans rien prouver.
