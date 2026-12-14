@@ -50,7 +50,7 @@ Nanvo garde l'argent de gens qui gagnent leur vie au jour le jour. Une erreur d'
 
 | Mesure | Limite |
 |---|---|
-| Ouverture jusqu'au premier écran utile | 3 secondes |
+| Ouverture jusqu'au premier écran utile | 3 secondes, sans compter le film d'ouverture (4 secondes, passé d'un toucher) |
 | Taille du téléchargement | 30 Mo |
 | Données pour une cotisation complète | 100 Ko |
 | Défilement des listes | Sans saccade visible |

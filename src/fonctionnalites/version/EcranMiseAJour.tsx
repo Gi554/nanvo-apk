@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { t } from "@/coeur/textes";
 import { Bouton } from "@/ui/Bouton";
-import { LogoAnime } from "@/ui/LogoAnime";
+import { Logo } from "@/ui/Logo";
 import { Texte } from "@/ui/Texte";
 import { couleurs, espaces } from "@/ui/theme";
 
@@ -28,7 +28,7 @@ export function EcranMiseAJour({ adresse }: { adresse: string }) {
       accessibilityViewIsModal
       style={[styles.fond, { paddingTop: marges.top + espaces.xl, paddingBottom: marges.bottom + espaces.l }]}
     >
-      <LogoAnime largeur={Math.min(width * 0.5, 220)} pose />
+      <Logo largeur={Math.min(width * 0.5, 220)} />
       <View style={styles.textes}>
         <Texte genre="titre" couleur="coton">
           {t("miseAJour.titre")}
