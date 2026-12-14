@@ -31,6 +31,14 @@ it("lit le profil d'un membre qui n'a rien complété", async () => {
   expect(await lireProfil()).toEqual(profil);
 });
 
+it("ne montre pas un réseau que le membre n'a pas choisi", async () => {
+  jest.mocked(appeler).mockImplementation(async (_, { schema }) => schema.parse({ ...profil, reseau_confirme: false }) as never);
+  const lu = await lireProfil();
+  expect(lu).toEqual({ ...profil, reseau_mobile_money: null });
+  // Choisir MTN compte alors comme un vrai choix, envoyé au serveur.
+  expect(changements(lu, saisie)).toEqual({ reseau_mobile_money: "mtn" });
+});
+
 it("ne trouve aucun changement si rien n'a bougé", () => {
   expect(changements(profil, saisie)).toEqual({});
   expect(changements({ ...profil, profession: null }, saisie)).toEqual({});
