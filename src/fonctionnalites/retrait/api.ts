@@ -14,6 +14,8 @@ const schemaConditions = z
     solde_retirable: schemaMontant,
     // Absent tant que le serveur ne demande pas la pièce d'identité pour retirer.
     identite: z.enum(["identite_absente", "identite_rejetee", "identite_attente"]).nullish(),
+    // Après un mot de passe oublié ou un changement de numéro. Absent sur un serveur plus ancien.
+    attente_jusqua: z.iso.datetime({ offset: true }).nullish(),
   })
   .transform((x) => ({
     taux: x.taux_penalite,
@@ -21,6 +23,8 @@ const schemaConditions = z
     minimum: x.minimum,
     solde: x.solde_retirable,
     manque: x.identite ? MANQUES[x.identite] : null,
+    /** Heure du serveur, telle quelle : « 2026-12-17T14:05 ». */
+    attente: x.attente_jusqua ? x.attente_jusqua.slice(0, 16) : null,
   }));
 
 const schemaCalcul = z
