@@ -2,7 +2,7 @@ import { appeler } from "@/coeur/client";
 import { ErreurApi } from "@/coeur/erreurs";
 import { lireMontant } from "@/coeur/montant";
 
-import { calculer, demanderRetrait, lireRetraits, RetraitIncertain } from "./api";
+import { calculer, demanderRetrait, lireConditions, lireRetraits, RetraitIncertain } from "./api";
 
 jest.mock("@/coeur/client", () => ({ appeler: jest.fn() }));
 
@@ -93,4 +93,16 @@ it("dit au serveur dans quel objectif prendre l'argent", async () => {
   jest.mocked(appeler).mockResolvedValue({} as never);
   await calculer({ montant, objectif: 4 });
   expect(appeler).toHaveBeenLastCalledWith("/epargne/retraits/conditions/?montant=1000&objectif=4", expect.anything());
+});
+
+test("lit l'attente après un mot de passe oublié, sans gêner un serveur plus ancien", async () => {
+  const conditions = { taux_penalite: "5", age_retraite: 60, minimum: "500.00", solde_retirable: "10000.00", identite: null };
+  jest.mocked(appeler).mockImplementation(async (_, { schema }) => schema.parse(conditions) as never);
+  expect((await lireConditions(null)).attente).toBeNull();
+  jest
+    .mocked(appeler)
+    .mockImplementation(async (_, { schema }) =>
+      schema.parse({ ...conditions, attente_jusqua: "2026-12-17T14:05:33.120000+01:00" }) as never,
+    );
+  expect((await lireConditions(null)).attente).toBe("2026-12-17T14:05");
 });
