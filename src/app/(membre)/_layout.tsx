@@ -33,6 +33,7 @@ export default function Groupe() {
             <Stack.Screen name="retraits" />
             <Stack.Screen name="retraite" />
             <Stack.Screen name="attestations" />
+            <Stack.Screen name="carnet" />
             <Stack.Screen name="rappel" />
             <Stack.Screen name="aide" />
             <Stack.Screen name="documents" />
