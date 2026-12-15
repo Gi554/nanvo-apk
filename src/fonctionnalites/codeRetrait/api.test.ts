@@ -10,6 +10,16 @@ it("se passe du code si le serveur ne le connaît pas", async () => {
   expect(await lireEtatCode()).toBeNull();
 });
 
+it("lit l'attente que coûterait un nouveau code, 0 si le serveur ne la donne pas", async () => {
+  jest.mocked(appeler).mockImplementation(async (_, { schema }) => schema.parse(corps) as never);
+  let corps: unknown = { defini: true, bloque: false, attente_si_change_heures: 24 };
+  expect(await lireEtatCode()).toEqual({ defini: true, bloque: false, attenteSiChange: 24 });
+  corps = { defini: false, bloque: false };
+  expect(await lireEtatCode()).toEqual({ defini: false, bloque: false, attenteSiChange: 0 });
+  corps = { defini: true, bloque: false, attente_si_change_heures: -3 };
+  await expect(lireEtatCode()).rejects.toThrow();
+});
+
 it("ne se passe jamais du code à cause d'une panne", async () => {
   jest.mocked(appeler).mockRejectedValueOnce(new ErreurApi("reseau"));
   await expect(lireEtatCode()).rejects.toThrow();

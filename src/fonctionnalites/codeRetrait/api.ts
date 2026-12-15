@@ -5,7 +5,14 @@ import { ErreurApi } from "@/coeur/erreurs";
 
 export const LONGUEUR = 4;
 
-const schemaEtat = z.object({ defini: z.boolean(), bloque: z.boolean() });
+const schemaEtat = z
+  .object({ defini: z.boolean(), bloque: z.boolean(), attente_si_change_heures: z.number().int().min(0).optional() })
+  .transform(({ defini, bloque, attente_si_change_heures }) => ({
+    defini,
+    bloque,
+    /** Heures pendant lesquelles rien ne sortira si l'on change ce code. 0 : aucune attente. */
+    attenteSiChange: attente_si_change_heures ?? 0,
+  }));
 
 export type EtatCode = z.infer<typeof schemaEtat>;
 
