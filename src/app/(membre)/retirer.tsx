@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 
+import { ecrireDate } from "@/coeur/date";
 import { messageErreur } from "@/coeur/erreurs";
 import { ecrireMontant, lireMontant } from "@/coeur/montant";
 import { ecrireTelephone } from "@/coeur/telephone";
@@ -72,7 +73,7 @@ export default function Retirer() {
     );
   }
 
-  const { minimum, solde, taux, ageRetraite, manque } = conditions.data;
+  const { minimum, solde, taux, ageRetraite, manque, attente } = conditions.data;
   const { phone, reseau_mobile_money: reseau, date_naissance: naissance } = profil.data;
 
   if (calcul.data) {
@@ -165,7 +166,7 @@ export default function Retirer() {
         : null;
   const encours = retraits.data?.some(({ etat }) => etat === "demande" || etat === "envoi" || etat === "bloque");
   const suffisant = solde >= minimum;
-  const possible = suffisant && !manque;
+  const possible = suffisant && !manque && !attente;
 
   return (
     <EcranFormulaire titre={t("retirer.titre")} personnage="mama-adjo-sourire">
@@ -177,13 +178,22 @@ export default function Retirer() {
       )}
       <View>
         {nom && <Texte genre="fort">{nom}</Texte>}
-        <Texte>{t(manque ? "retirer.epargne" : "retirer.disponible")}</Texte>
+        <Texte>{t(manque || attente ? "retirer.epargne" : "retirer.disponible")}</Texte>
         <GrandMontant montant={solde} couleur="nuit" />
       </View>
       {objectif === null && objectifs?.some((x) => x.solde > 0) && (
         <Message genre="info" texte={t("retirer.horsObjectifs")} />
       )}
       {suffisant && manque && <PieceRequise manque={manque} pour="sortir" />}
+      {suffisant && !manque && attente && (
+        <>
+          <Message
+            genre="info"
+            texte={`${t("retirer.attente")} ${ecrireDate(attente)} ${t("retirer.a")} ${attente.slice(11, 13)}\u00a0h\u00a0${attente.slice(14, 16)}. ${t("retirer.attente.pasVous")}`}
+          />
+          <Bouton genre="lien" titre={t("retirer.attente.aide")} onPress={() => router.push("/aide")} />
+        </>
+      )}
       {!suffisant && <Message genre="info" texte={`${t("retirer.minimum")} ${ecrireMontant(minimum)}.`} />}
       {possible && !reseau && (
         <>
