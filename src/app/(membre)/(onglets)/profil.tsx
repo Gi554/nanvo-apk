@@ -90,6 +90,7 @@ export default function Profil() {
           <View>
             <LigneMenu nom={t("retraite.titre")} onPress={() => router.push("/retraite")} />
             <LigneMenu nom={t("attestations.titre")} onPress={() => router.push("/attestations")} />
+            <LigneMenu nom={t("carnet.titre")} onPress={() => router.push("/carnet")} />
             <LigneMenu
               nom={t("rappel.titre")}
               valeur={heure == null ? undefined : `${heure}\u00a0h`}

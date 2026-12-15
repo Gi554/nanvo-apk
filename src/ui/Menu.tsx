@@ -26,6 +26,7 @@ const RANGES: Record<string, Onglet> = {
   "supprimer-compte": "profil",
   documents: "profil",
   attestations: "profil",
+  carnet: "profil",
   rappel: "profil",
   aide: "profil",
 };
