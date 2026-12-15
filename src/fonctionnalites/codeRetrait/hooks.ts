@@ -9,5 +9,6 @@ const CLE = ["epargne", "code"];
 
 export const useEtatCode = () => useQuery({ queryKey: CLE, queryFn: api.lireEtatCode, staleTime: 0 });
 
+// Tout « epargne » est relu : un nouveau code peut faire attendre les retraits.
 export const useChoisirCode = () =>
-  useMutation({ mutationFn: api.choisirCode, onSettled: () => requetes.invalidateQueries({ queryKey: CLE }) });
+  useMutation({ mutationFn: api.choisirCode, onSettled: () => requetes.invalidateQueries({ queryKey: ["epargne"] }) });
