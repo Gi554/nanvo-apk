@@ -5,7 +5,7 @@ import { useSansCapture } from "@/coeur/capture";
 import { ErreurApi, messageErreur } from "@/coeur/erreurs";
 import { t } from "@/coeur/textes";
 import { LONGUEUR, tropSimple } from "@/fonctionnalites/codeRetrait/api";
-import { useChoisirCode } from "@/fonctionnalites/codeRetrait/hooks";
+import { useChoisirCode, useEtatCode } from "@/fonctionnalites/codeRetrait/hooks";
 import { Bouton } from "@/ui/Bouton";
 import { Champ } from "@/ui/Champ";
 import { EcranFormulaire } from "@/ui/EcranFormulaire";
@@ -23,6 +23,10 @@ export default function CodeRetrait() {
   const [motDePasse, setMotDePasse] = useState("");
   const [essaye, setEssaye] = useState(false);
   const choisir = useChoisirCode();
+  // Lu avant l'envoi : c'est l'attente que coûtera CE changement.
+  const [attente, setAttente] = useState(0);
+  const etat = useEtatCode();
+  const attenteAnnoncee = etat.data?.attenteSiChange ?? 0;
 
   const { error } = choisir;
   const motFaux = error instanceof ErreurApi && error.champs.raison === "mot_de_passe";
@@ -35,6 +39,7 @@ export default function CodeRetrait() {
   function envoyer() {
     setEssaye(true);
     if (choisir.isPending || fautes.code || fautes.encore || fautes.motDePasse) return;
+    setAttente(attenteAnnoncee);
     choisir.mutate({ motDePasse, code });
   }
 
@@ -42,6 +47,9 @@ export default function CodeRetrait() {
     return (
       <EcranFormulaire titre={t("codeRetrait.titre")} personnage="rachidatou-sourire" onRetour={retour}>
         <Message genre="info" texte={t("codeRetrait.fait")} />
+        {attente > 0 && (
+          <Message genre="info" texte={`${t("codeRetrait.attente.fait")} ${attente} ${t("codeRetrait.heures")}`} />
+        )}
         <Bouton titre={t("codeRetrait.continuer")} onPress={retour} />
       </EcranFormulaire>
     );
@@ -50,6 +58,12 @@ export default function CodeRetrait() {
   return (
     <EcranFormulaire titre={t("codeRetrait.titre")} personnage="rachidatou-sourire" onRetour={retour}>
       <Texte>{t("codeRetrait.texte")}</Texte>
+      {attenteAnnoncee > 0 && (
+        <Message
+          genre="info"
+          texte={`${t("codeRetrait.attente.avant")} ${attenteAnnoncee} ${t("codeRetrait.attente.pourquoi")}`}
+        />
+      )}
       <Champ
         grand
         secret
