@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import Animated, {
   cancelAnimation,
@@ -20,6 +20,7 @@ import { Texte } from "@/ui/Texte";
 import { couleurs } from "@/ui/theme";
 
 import { prochainPalier } from "./progres";
+import { useDefile } from "./useDefile";
 
 // Dessin prévu pour 312 de large, puis mis à l'échelle de l'écran.
 const LARGEUR = 312;
@@ -38,32 +39,9 @@ const REMPLISSAGE = 1100;
 
 const Trace = Animated.createAnimatedComponent(Path);
 
-/** Fait défiler les chiffres de l'ancien montant vers le nouveau. */
-function useDefile(cible: number, attente: number, immobile: boolean): number {
-  const [affiche, setAffiche] = useState(immobile ? cible : 0);
-  const actuel = useRef(affiche);
-
-  useEffect(() => {
-    const depart = actuel.current;
-    let image = 0;
-    let debut: number | null = null;
-    const avancer = (temps: number) => {
-      debut ??= temps + attente;
-      const part = immobile ? 1 : Math.min(1, Math.max(0, (temps - debut) / REMPLISSAGE));
-      actuel.current = Math.round(depart + (cible - depart) * (1 - (1 - part) ** 3));
-      setAffiche(actuel.current);
-      if (part < 1) image = requestAnimationFrame(avancer);
-    };
-    image = requestAnimationFrame(avancer);
-    return () => cancelAnimationFrame(image);
-  }, [attente, cible, immobile]);
-
-  return affiche;
-}
-
 function Solde({ solde, echelle, attente }: { solde: Montant; echelle: number; attente: number }) {
   const immobile = useReducedMotion();
-  const affiche = useDefile(solde, attente, immobile);
+  const affiche = useDefile(solde, attente, immobile, REMPLISSAGE);
   // La taille suit le montant final : elle ne bouge pas pendant le défilement.
   const taille = Math.min(54, 206 / (ecrireChiffres(solde).length * 0.72)) * echelle;
 

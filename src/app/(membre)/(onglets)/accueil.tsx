@@ -1,20 +1,18 @@
 import { router, useIsFocused } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import { Pressable, RefreshControl, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ecrireMontant } from "@/coeur/montant";
 import { t } from "@/coeur/textes";
 import { useVerrou } from "@/coeur/verrou";
-import { ArcheEpargne } from "@/fonctionnalites/epargne/ArcheEpargne";
 import { useEpargne, usePieces } from "@/fonctionnalites/epargne/hooks";
 import { LignePiece } from "@/fonctionnalites/epargne/LignePiece";
 import { ecrireSemaine, MaSemaine } from "@/fonctionnalites/epargne/MaSemaine";
 import { CartePremiersPas } from "@/fonctionnalites/epargne/CartePremiersPas";
 import { premiersPas } from "@/fonctionnalites/epargne/premiersPas";
 import { prochainPalier } from "@/fonctionnalites/epargne/progres";
+import { FONDS, SceneEpargne } from "@/fonctionnalites/epargne/SceneEpargne";
 import { useDocuments } from "@/fonctionnalites/identite/hooks";
 import { useObjectifs } from "@/fonctionnalites/objectif/hooks";
 import { MesObjectifs } from "@/fonctionnalites/objectif/MesObjectifs";
@@ -25,18 +23,11 @@ import { useTontines } from "@/fonctionnalites/tontine/hooks";
 import { LigneMenu } from "@/ui/LigneMenu";
 import { Pagne } from "@/ui/Pagne";
 import { Panne } from "@/ui/Panne";
-import { Personnage, type NomPersonnage } from "@/ui/Personnage";
-import { PersonnageQuiParle } from "@/ui/PersonnageQuiParle";
+import { Personnage } from "@/ui/Personnage";
 import { Raccourci } from "@/ui/Raccourci";
 import { Texte } from "@/ui/Texte";
 import { couleurs, espaces } from "@/ui/theme";
 
-/** Une personne différente accueille le membre chaque jour, du dimanche au samedi. */
-const HOTES: readonly NomPersonnage[] = [
-  "mama-adjo-sourire", "afi-sourire", "koffi-sourire", "senan-sourire", "rachidatou-sourire", "dossou-sourire", "afi-sourire",
-];
-/** Partie du personnage cachée par l'arche. */
-const DERRIERE = 82;
 const CARREAUX = 13;
 const DERNIERES = 3;
 
@@ -45,7 +36,6 @@ const arrivee = (rang: number) => FadeInDown.delay(900 + rang * 120).duration(38
 
 export default function Accueil() {
   const { width } = useWindowDimensions();
-  const marges = useSafeAreaInsets();
   const devant = useIsFocused();
   const profil = useProfil();
   const epargne = useEpargne();
@@ -59,7 +49,7 @@ export default function Accueil() {
   const ouvert = useVerrou((s) => s.etat === "ouvert");
   const [montre, setMontre] = useState(ouvert);
   if (ouvert && !montre) setMontre(true);
-  if (!montre) return <View style={styles.fond} />;
+  if (!montre) return <View style={[styles.fond, { backgroundColor: couleurs[FONDS.attente] }]} />;
 
   const prenom = profil.data?.full_name?.trim().split(/\s+/)[0];
   const solde = epargne.data?.solde ?? null;
@@ -85,34 +75,27 @@ export default function Accueil() {
       ? premiersPas({ pieces: pieces.data, objectifs: objectifs.data?.length ?? null, rappel: rappel.data !== null })
       : null;
 
-  const arche = Math.min(width - espaces.l * 2, 380);
-  const echelle = arche / 312;
-
   return (
     <ScrollView
-      style={styles.fond}
+      style={[styles.fond, { backgroundColor: couleurs[FONDS.page] }]}
       contentContainerStyle={styles.page}
-      refreshControl={<RefreshControl refreshing={recharge} onRefresh={recharger} colors={[couleurs.bissap]} />}
-    >
-      {devant && <StatusBar style="dark" />}
-      <View style={[styles.scene, { paddingTop: marges.top + espaces.m }]}>
-        <View style={{ width: arche, paddingRight: 20 * echelle, marginBottom: -DERRIERE * echelle }}>
-          <PersonnageQuiParle
-            nom={HOTES[new Date().getDay()] ?? "mama-adjo-sourire"}
-            largeur={140 * echelle}
-            cache={DERRIERE * echelle}
-            titre={prenom ? `${t("accueil.bonjour")} ${prenom}` : t("accueil.bonjour")}
-            phrases={phrases}
-            aide={t("accueil.autrePhrase")}
-          />
-        </View>
-        <ArcheEpargne
-          solde={solde}
-          enCharge={epargne.isPending}
-          largeur={arche}
-          onPoser={() => router.push("/poser")}
+      refreshControl={
+        <RefreshControl
+          refreshing={recharge}
+          onRefresh={recharger}
+          colors={[couleurs.bissap]}
+          tintColor={couleurs[FONDS.tirer]}
         />
-      </View>
+      }
+    >
+      <SceneEpargne
+        prenom={prenom}
+        solde={solde}
+        enCharge={epargne.isPending}
+        phrases={phrases}
+        devant={devant}
+        onPoser={() => router.push("/poser")}
+      />
       <Pagne colonnes={CARREAUX} lignes={1} largeur={width} />
       <View style={styles.panneau}>
         {erreur && (
@@ -190,9 +173,8 @@ export default function Accueil() {
 }
 
 const styles = StyleSheet.create({
-  fond: { flex: 1, backgroundColor: couleurs.ciel },
+  fond: { flex: 1 },
   page: { flexGrow: 1 },
-  scene: { alignItems: "center" },
   panneau: { flexGrow: 1, backgroundColor: couleurs.coton, padding: espaces.l, gap: espaces.l },
   raccourcis: { flexDirection: "row", gap: espaces.m },
   invitation: { backgroundColor: couleurs.mais, borderRadius: 24, alignItems: "center", overflow: "hidden" },
