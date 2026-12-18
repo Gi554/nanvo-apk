@@ -1,6 +1,6 @@
 # Nanvo APK
 
-Appli Android des membres Nanvo. Projet et échanges en français.
+Application mobile des membres Nanvo. Projet et échanges en français. Pour iOS, suivre le [parcours de validation iPhone](docs/ios.md) et préserver Android.
 
 Lire avant de coder : `REGLES.md`, `docs/architecture.md`. État du serveur : `docs/serveur-a-corriger.md`.
 

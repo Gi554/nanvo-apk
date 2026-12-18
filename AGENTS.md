@@ -2,6 +2,8 @@
 
 Travailler en français. Avant de coder, lire [les règles](REGLES.md) et [l’architecture](docs/architecture.md). Pour les échanges avec l’API, consulter [les points à corriger côté serveur](docs/serveur-a-corriger.md).
 
+Pour iOS, suivre le [parcours de validation iPhone](docs/ios.md). Conserver les parcours Android existants.
+
 Appliquer la [règle Git commune](REGLES.md#7-git) à chaque fonctionnalité.
 
 1. Montrer les commits prévus dans l’ordre avant de modifier les fichiers. Viser 4 à 10 étapes utiles, moins pour une petite tâche.
