@@ -1,7 +1,7 @@
 import { ActivityIndicator, Pressable, StyleSheet } from "react-native";
 
 import { Texte } from "./Texte";
-import { couleurs, espaces, HAUTEUR_BOUTON } from "./theme";
+import { couleurs, espaces, HAUTEUR_BOUTON, RAYON_BOUTON } from "./theme";
 
 type Props = {
   titre: string;
@@ -41,7 +41,7 @@ export function Bouton({ titre, onPress, genre = "principal", enCours = false, i
 const styles = StyleSheet.create({
   base: {
     minHeight: HAUTEUR_BOUTON,
-    borderRadius: 16,
+    borderRadius: RAYON_BOUTON,
     paddingHorizontal: espaces.l,
     paddingVertical: espaces.s,
     alignItems: "center",
