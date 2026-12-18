@@ -1,3 +1,5 @@
+import { Platform } from "react-native";
+
 // Seule source des couleurs, tailles et polices. Valeurs de la charte Nanvo.
 export const couleurs = {
   bissap: "#A80F4E",
@@ -25,3 +27,6 @@ export const tailles = { texte: 17, sousTitre: 20, titre: 34, montant: 56 } as c
 
 /** Hauteur des boutons principaux, au-dessus du minimum tactile de 48. */
 export const HAUTEUR_BOUTON = 56;
+
+/** Les boutons sont en pilule sur iPhone, et gardent leur forme sur Android. */
+export const RAYON_BOUTON = Platform.select({ ios: HAUTEUR_BOUTON / 2, default: 16 });
