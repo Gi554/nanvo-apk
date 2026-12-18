@@ -22,5 +22,6 @@ keystore.properties
 expo-env.d.ts
 /android/
 /ios/
+/ios/
 coverage/
 dist-web/
