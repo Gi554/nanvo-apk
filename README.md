@@ -4,6 +4,7 @@ Application Android des membres Nanvo. React Native, Expo SDK 58, TypeScript.
 
 - [Règles du projet](REGLES.md)
 - [Architecture](docs/architecture.md)
+- [Préparer Nanvo Test sur iPhone](docs/ios.md)
 - [À corriger sur le serveur](docs/serveur-a-corriger.md)
 
 ## Démarrer
