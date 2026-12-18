@@ -66,12 +66,29 @@ Ces limites sont des objectifs. On les mesure dès la première version et à ch
 
 ## 7. Git
 
-1. Une tâche = une branche = un commit = une PR.
-2. Personne n'envoie directement sur `main` ni sur `dev`.
-3. Une fonctionnalité va jusqu’au bout avant la suivante : PR vers `dev` (staging), fusion, puis PR de `dev` vers `main`.
-4. Noms de branches : `feat/…`, `fix/…`, `docs/…`, `outil/…`.
-5. Types, style et tests doivent être verts avant de fusionner.
-6. Une PR qui change un écran contient une capture.
+**Une fonctionnalité = une branche = une PR vers `dev`, avec plusieurs petits commits.**
+
+### Avant de coder
+
+- Partir de `dev` à jour. Nommer la branche `feat/…`, `fix/…`, `docs/…` ou `outil/…`.
+- Montrer la liste ordonnée des commits prévus avant toute modification. Viser 4 à 10 commits pour une tâche normale, moins pour une petite tâche.
+- Selon le besoin, avancer dans cet ordre — base de données, lecture des données, logique, écran ou API, textes, tests de bout en bout, documentation.
+
+### À chaque étape
+
+- Un commit porte une idée qu'on peut expliquer en une phrase sans « et ». Séparer les déplacements ou renommages, les corrections de bugs et les ajouts de fonctionnalités.
+- Inclure les tests dans le même commit ou juste après. Vérifier les types, le style et les tests concernés avant de valider chaque étape. Chaque commit doit laisser le projet fonctionnel.
+- Faire le commit dès que l'étape est prête. Ne jamais attendre la fin pour découper le travail.
+- Écrire en français au format `type: ce que ça change`. Types admis — `feat`, `fix`, `test`, `refactor`, `docs`, `outil`. Exemple — `feat: lire l'historique FeexPay par jour`. Éviter « modifs », « suite » ou « wip ».
+- Ne pas ajouter Codex comme coauteur.
+- Interdits — commits vides ou artificiels, fragments qui ne fonctionnent pas seuls, modification suivie de son annulation pour gonfler le nombre de commits.
+
+### Livraison
+
+- Aucun envoi direct sur `main`, `dev` ou `test`.
+- Ouvrir une seule PR de fonctionnalité vers `dev`. Lister les commits dans l'ordre avec l'effet de chacun et les vérifications réalisées. Joindre une capture pour tout écran modifié.
+- Après relecture et contrôles au vert, seule une personne autorisée peut fusionner. Toujours choisir **Create a merge commit**. Ne jamais utiliser le squash ni le rebase pour fusionner.
+- Terminer la fonctionnalité avant la suivante. La promotion de `dev` vers `main` passe par une PR distincte selon les autorisations habituelles. Vérifier son contenu pour éviter de publier d'autres travaux par inadvertance.
 
 ## 8. Une tâche est finie quand
 
