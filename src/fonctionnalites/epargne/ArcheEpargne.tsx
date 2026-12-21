@@ -18,9 +18,9 @@ import { ecrireChiffres, ecrireMontant, lireMontant, type Montant } from "@/coeu
 import { t } from "@/coeur/textes";
 import { Texte } from "@/ui/Texte";
 import { couleurs } from "@/ui/theme";
+import { useDefile } from "@/ui/useDefile";
 
 import { prochainPalier } from "./progres";
-import { useDefile } from "./useDefile";
 
 // Dessin prévu pour 312 de large, puis mis à l'échelle de l'écran.
 const LARGEUR = 312;

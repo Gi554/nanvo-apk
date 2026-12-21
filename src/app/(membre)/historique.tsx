@@ -6,6 +6,7 @@ import { messageErreur } from "@/coeur/erreurs";
 import { t } from "@/coeur/textes";
 import { useHistorique } from "@/fonctionnalites/epargne/hooks";
 import { LignePiece } from "@/fonctionnalites/epargne/LignePiece";
+import { PlaqueEpargne } from "@/fonctionnalites/epargne/PlaqueEpargne";
 import { parMois } from "@/fonctionnalites/epargne/parMois";
 import { Bouton } from "@/ui/Bouton";
 import { EcranFormulaire } from "@/ui/EcranFormulaire";
@@ -23,6 +24,7 @@ export default function Historique() {
     <EcranFormulaire
       titre={t("historique.titre")}
       personnage="mama-adjo-sourire"
+      plaque={<PlaqueEpargne />}
       recharge={isRefetching && !isFetchingNextPage}
       onRecharger={() => void refetch()}
     >

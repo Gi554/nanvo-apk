@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { HAUT_PANNEAU } from "./Entete";
 import { couleurs, espaces } from "./theme";
 
 type Props = {
@@ -19,7 +20,14 @@ export function EcranOnglet({ haut, children, recharge, onRecharger }: Props) {
     <ScrollView
       style={styles.fond}
       contentContainerStyle={styles.page}
-      refreshControl={<RefreshControl refreshing={recharge} onRefresh={onRecharger} colors={[couleurs.bissap]} />}
+      refreshControl={
+        <RefreshControl
+          refreshing={recharge}
+          onRefresh={onRecharger}
+          colors={[couleurs.bissap]}
+          tintColor={couleurs.coton}
+        />
+      }
     >
       <View style={[styles.haut, { paddingTop: marges.top + espaces.l }]}>{haut}</View>
       <View style={styles.panneau}>{children}</View>
@@ -34,9 +42,8 @@ const styles = StyleSheet.create({
   panneau: {
     flexGrow: 1,
     backgroundColor: couleurs.coton,
-    borderTopRightRadius: 72,
     padding: espaces.l,
-    paddingTop: espaces.xl,
+    ...HAUT_PANNEAU,
     gap: espaces.l,
   },
 });
