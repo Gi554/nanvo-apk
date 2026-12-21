@@ -10,7 +10,7 @@ import { useDocuments } from "@/fonctionnalites/identite/hooks";
 import { useRappel } from "@/fonctionnalites/rappel/hooks";
 import { useDeconnecter, useProfil } from "@/fonctionnalites/session/hooks";
 import { Bouton } from "@/ui/Bouton";
-import { EcranOnglet } from "@/ui/EcranOnglet";
+import { Bandeau, EcranOnglet } from "@/ui/EcranOnglet";
 import { Ligne } from "@/ui/Ligne";
 import { LigneMenu } from "@/ui/LigneMenu";
 import { Panne } from "@/ui/Panne";
@@ -41,21 +41,23 @@ export default function Profil() {
         void documents.refetch();
       }}
       haut={
-        <View style={styles.identite}>
-          {nom && (
-            <View style={styles.arche} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              <Svg width={72} height={72} viewBox="0 0 72 72" style={StyleSheet.absoluteFill}>
-                <Path d="M0 72V36A36 36 0 0 1 72 36V72Z" fill={couleurs.dragee} />
-              </Svg>
-              <Texte genre="titre" style={styles.initiales} allowFontScaling={false}>
-                {initiales(nom)}
-              </Texte>
-            </View>
-          )}
-          <Texte genre="titre" couleur="coton" style={styles.nom} maxFontSizeMultiplier={1.1}>
-            {nom || t("onglet.profil")}
-          </Texte>
-        </View>
+        <Bandeau>
+          <View style={styles.identite}>
+            {nom && (
+              <View style={styles.arche} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                <Svg width={72} height={72} viewBox="0 0 72 72" style={StyleSheet.absoluteFill}>
+                  <Path d="M0 72V36A36 36 0 0 1 72 36V72Z" fill={couleurs.dragee} />
+                </Svg>
+                <Texte genre="titre" style={styles.initiales} allowFontScaling={false}>
+                  {initiales(nom)}
+                </Texte>
+              </View>
+            )}
+            <Texte genre="titre" couleur="coton" style={styles.nom} maxFontSizeMultiplier={1.1}>
+              {nom || t("onglet.profil")}
+            </Texte>
+          </View>
+        </Bandeau>
       }
     >
       {profil.isPending && (
