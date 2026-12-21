@@ -4,12 +4,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { t } from "@/coeur/textes";
 import { Bouton } from "@/ui/Bouton";
+import { PlaqueMontant } from "@/ui/PlaqueMontant";
 import { Texte } from "@/ui/Texte";
 import { couleurs, espaces } from "@/ui/theme";
 
 import { hoteDuJour, phraseDuJour } from "./accueilDuJour";
 import { PersonnageAuSoleil } from "./PersonnageAuSoleil";
-import { PlaqueSolde } from "./PlaqueSolde";
 import type { FONDS as FondsCommuns, PropsScene } from "./SceneEpargne";
 
 /** Hauteur de tout ce qui n'est pas le personnage, menu compris. */
@@ -35,7 +35,7 @@ export function SceneEpargne({ prenom, solde, enCharge, phrases, devant, onPoser
       <Texte genre="titre" couleur="coton" numberOfLines={1} maxFontSizeMultiplier={1.15} style={styles.bonjour}>
         {prenom ? `${t("accueil.bonjour")} ${prenom}` : t("accueil.bonjour")}
       </Texte>
-      <PlaqueSolde solde={solde} enCharge={enCharge} largeur={largeur} />
+      <PlaqueMontant nom={t("accueil.epargne")} montant={solde} enCharge={enCharge} />
       <PersonnageAuSoleil nom={hoteDuJour()} hauteur={hauteur} phrases={dites} />
       <View style={{ width: largeur }}>
         <Bouton titre={t("accueil.poser")} onPress={onPoser} />
