@@ -41,19 +41,26 @@ type Props = {
   /** Null tant qu'il n'est pas connu : jamais remplacé par zéro. */
   montant: Montant | null;
   enCharge?: boolean;
+  /** Une courte précision sous le montant. */
+  note?: string;
 };
 
 /** Le chiffre important d'un écran, en grand, sur un fond plein : il reste lisible quoi qu'il y ait autour. */
-export function PlaqueMontant({ nom, montant, enCharge = false }: Props) {
+export function PlaqueMontant({ nom, montant, enCharge = false, note }: Props) {
   const largeur = Math.min(useWindowDimensions().width - espaces.l * 2, LARGEUR_MAX);
   return (
     <View
       accessible
-      accessibilityLabel={montant === null ? undefined : `${nom}, ${ecrireMontant(montant)}`}
+      accessibilityLabel={montant === null ? undefined : [`${nom}, ${ecrireMontant(montant)}`, note].filter(Boolean).join(". ")}
       style={[styles.plaque, { width: largeur }]}
     >
       <Texte maxFontSizeMultiplier={1.3}>{nom}</Texte>
       {montant !== null && <Chiffres montant={montant} largeur={largeur} />}
+      {montant !== null && note && (
+        <Texte maxFontSizeMultiplier={1.3} numberOfLines={2} style={styles.note}>
+          {note}
+        </Texte>
+      )}
       {montant === null && enCharge && (
         <ActivityIndicator accessibilityLabel={t("accueil.chargement")} color={couleurs.bissap} size="large" />
       )}
@@ -77,5 +84,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   montant: { flexDirection: "row", alignItems: "baseline", gap: espaces.s },
+  note: { fontSize: 16, lineHeight: 22, textAlign: "center" },
   indisponible: { textAlign: "center" },
 });

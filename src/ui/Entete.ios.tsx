@@ -15,6 +15,8 @@ const HAUTEUR = 132;
 const RAYON = 80;
 const DERRIERE = 8;
 
+export const AVEC_PLAQUE = true;
+
 export const HAUT_PANNEAU: typeof HautCommun = {
   borderTopLeftRadius: 32,
   borderTopRightRadius: 32,
@@ -31,26 +33,28 @@ export function Entete({ titre, personnage, onRetour, plaque }: PropsEntete) {
   return (
     <View style={[styles.bandeau, { paddingTop: marges.top + espaces.xs }]}>
       <View style={styles.rangee}>
-        <View style={styles.gauche}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t("commun.retour")}
-            onPress={onRetour}
-            hitSlop={espaces.xs}
-            style={({ pressed }) => [styles.retour, pressed && styles.appuye]}
-          >
-            <View style={styles.rond} />
-            <Svg width={24} height={24} viewBox="0 0 24 24">
-              <Path
-                d="M14 5L7 12L14 19"
-                stroke={couleurs.coton}
-                strokeWidth={3}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                fill="none"
-              />
-            </Svg>
-          </Pressable>
+        <View style={[styles.gauche, !onRetour && styles.sansRetour]}>
+          {onRetour && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("commun.retour")}
+              onPress={onRetour}
+              hitSlop={espaces.xs}
+              style={({ pressed }) => [styles.retour, pressed && styles.appuye]}
+            >
+              <View style={styles.rond} />
+              <Svg width={24} height={24} viewBox="0 0 24 24">
+                <Path
+                  d="M14 5L7 12L14 19"
+                  stroke={couleurs.coton}
+                  strokeWidth={3}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  fill="none"
+                />
+              </Svg>
+            </Pressable>
+          )}
           <Texte
             genre="titre"
             couleur="coton"
@@ -79,6 +83,7 @@ const styles = StyleSheet.create({
   bandeau: { paddingHorizontal: espaces.l },
   rangee: { flexDirection: "row", alignItems: "flex-end", gap: espaces.s },
   gauche: { flex: 1, minWidth: 0, alignSelf: "stretch", justifyContent: "space-between", gap: espaces.m },
+  sansRetour: { justifyContent: "flex-end" },
   retour: { width: 44, height: 44, marginLeft: -espaces.xs, alignItems: "center", justifyContent: "center" },
   rond: { ...StyleSheet.absoluteFill, borderRadius: 22, backgroundColor: couleurs.coton, opacity: 0.2 },
   appuye: { opacity: 0.6 },
