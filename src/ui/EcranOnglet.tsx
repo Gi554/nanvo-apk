@@ -6,16 +6,21 @@ import { HAUT_PANNEAU } from "./Entete";
 import { couleurs, espaces } from "./theme";
 
 type Props = {
-  /** Ce qui se pose sur le bandeau bissap. */
+  /** Le haut de l'écran : un Bandeau, ou l'en-tête de l'iPhone. */
   haut: ReactNode;
   children: ReactNode;
   recharge: boolean;
   onRecharger: () => void;
 };
 
+/** Le bandeau bissap, sous la barre d'état. */
+export function Bandeau({ children }: { children: ReactNode }) {
+  const marges = useSafeAreaInsets();
+  return <View style={[styles.haut, { paddingTop: marges.top + espaces.l }]}>{children}</View>;
+}
+
 /** Bandeau bissap et panneau blanc des écrans principaux. Se recharge en tirant vers le bas. */
 export function EcranOnglet({ haut, children, recharge, onRecharger }: Props) {
-  const marges = useSafeAreaInsets();
   return (
     <ScrollView
       style={styles.fond}
@@ -29,7 +34,7 @@ export function EcranOnglet({ haut, children, recharge, onRecharger }: Props) {
         />
       }
     >
-      <View style={[styles.haut, { paddingTop: marges.top + espaces.l }]}>{haut}</View>
+      {haut}
       <View style={styles.panneau}>{children}</View>
     </ScrollView>
   );

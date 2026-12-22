@@ -172,6 +172,15 @@ export const lireTours = (id: number) => appeler(`/tontines/${id}/tours/`, { sch
 export const tourAPayer = (tours: Tour[], jour = aujourdhui()) =>
   tours.find((tour) => tour.etat === "collecte" && tour.debut <= jour && tour.maPart !== "payee") ?? null;
 
+/** Mes parts des tours déjà commencés, retards compris. Une part en attente n'est ni payée, ni à repayer. */
+export function partsDues(tours: Tour[], jour = aujourdhui()) {
+  const ouverts = tours.filter((tour) => tour.etat === "collecte" && tour.debut <= jour);
+  return {
+    aPayer: ouverts.filter((tour) => tour.maPart === "due").length,
+    enAttente: ouverts.filter((tour) => tour.maPart === "attente").length,
+  };
+}
+
 /** Retire aussi une demande qui attend encore. */
 export const quitterTontine = (id: number) =>
   appeler(`/tontines/${id}/quitter/`, { methode: "POST", schema: z.unknown() });

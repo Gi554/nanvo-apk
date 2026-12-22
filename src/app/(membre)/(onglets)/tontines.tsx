@@ -2,7 +2,8 @@ import { router } from "expo-router";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 import { t } from "@/coeur/textes";
-import { useMesDemandes, useTontines } from "@/fonctionnalites/tontine/hooks";
+import { HautTontines } from "@/fonctionnalites/tontine/HautTontines";
+import { relireTontines, useMesDemandes, useTontines } from "@/fonctionnalites/tontine/hooks";
 import { LigneTontine } from "@/fonctionnalites/tontine/LigneTontine";
 import { MesDemandes } from "@/fonctionnalites/tontine/MesDemandes";
 import { Bouton } from "@/ui/Bouton";
@@ -15,20 +16,13 @@ import { couleurs, espaces } from "@/ui/theme";
 export default function Tontines() {
   const tontines = useTontines();
   const demandes = useMesDemandes();
-  const recharger = () => [tontines, demandes].forEach((lecture) => void lecture.refetch());
+  const recharger = () => void relireTontines();
 
   return (
     <EcranOnglet
       recharge={tontines.isRefetching}
       onRecharger={recharger}
-      haut={
-        <View style={styles.haut}>
-          <Texte genre="titre" couleur="coton" style={styles.titre} maxFontSizeMultiplier={1.1}>
-            {t("tontines.titre")}
-          </Texte>
-          <Texte couleur="coton">{t("tontines.texte")}</Texte>
-        </View>
-      }
+      haut={<HautTontines tontines={tontines.data} />}
     >
       {tontines.isPending && (
         <ActivityIndicator accessibilityLabel={t("tontines.chargement")} color={couleurs.bissap} size="large" />
@@ -59,7 +53,7 @@ export default function Tontines() {
           ))}
         </View>
       )}
-      <View style={styles.haut}>
+      <View style={styles.boutons}>
         <Bouton titre={t("tontines.creer")} onPress={() => router.push("/nouvelle-tontine")} />
         <Bouton genre="lien" titre={t("tontines.rejoindre")} onPress={() => router.push("/rejoindre")} />
       </View>
@@ -68,8 +62,7 @@ export default function Tontines() {
 }
 
 const styles = StyleSheet.create({
-  haut: { gap: espaces.s },
-  titre: { fontSize: 28, lineHeight: 34 },
+  boutons: { gap: espaces.s },
   vide: { alignItems: "center", gap: espaces.m },
   centre: { textAlign: "center" },
 });

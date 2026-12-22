@@ -15,9 +15,11 @@ import { RetirerMembre } from "@/fonctionnalites/tontine/RetirerMembre";
 import { Ronde } from "@/fonctionnalites/tontine/Ronde";
 import { Confirmer } from "@/ui/Confirmer";
 import { EcranFormulaire } from "@/ui/EcranFormulaire";
+import { AVEC_PLAQUE } from "@/ui/Entete";
 import { Ligne } from "@/ui/Ligne";
 import { Message } from "@/ui/Message";
 import { Panne } from "@/ui/Panne";
+import { PlaqueMontant } from "@/ui/PlaqueMontant";
 import { Texte } from "@/ui/Texte";
 import { couleurs } from "@/ui/theme";
 
@@ -41,7 +43,9 @@ function Contenu({ tontine }: { tontine: Tontine }) {
         <Ligne nom={t("tontine.etat")} valeur={t(`tontine.${tontine.etat}`)} />
         <Ligne nom={t("tontine.part")} valeur={ecrireMontant(tontine.part)} />
         <Ligne nom={t("tontine.rythme")} valeur={t(`frequence.${tontine.frequence}`)} />
-        {tontine.nombre > 1 && <Ligne nom={t("tontine.cagnotte")} valeur={ecrireMontant(tontine.cagnotte)} />}
+        {tontine.nombre > 1 && !AVEC_PLAQUE && (
+          <Ligne nom={t("tontine.cagnotte")} valeur={ecrireMontant(tontine.cagnotte)} />
+        )}
         {tontine.commission > 0 && (
           <Ligne
             nom={t("tontine.commission")}
@@ -83,6 +87,7 @@ function Detail({ id }: { id: number }) {
     <EcranFormulaire
       titre={t("tontine.titre")}
       personnage="senan-sourire"
+      plaque={data && data.nombre > 1 && <PlaqueMontant nom={t("tontine.cagnotte")} montant={data.cagnotte} />}
       onRetour={versTontines}
       recharge={isRefetching}
       onRecharger={() => void refetch()}

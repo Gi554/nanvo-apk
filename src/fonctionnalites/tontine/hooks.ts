@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery } from "@tanstack/react-query";
 
 import { requetes } from "@/coeur/requetes";
 
@@ -32,5 +32,14 @@ export const useChangerCode = () => useMutation({ mutationFn: api.changerCode, o
 export const useFixerOrdre = () => useMutation({ mutationFn: api.fixerOrdre, onSettled: relire });
 export const useDemarrerTontine = () => useMutation({ mutationFn: api.demarrerTontine, onSettled: relire });
 
-export const useTours = (id: number) =>
-  useQuery({ queryKey: [...CLE, id, "tours"], queryFn: () => api.lireTours(id), staleTime: 0 });
+const lectureTours = (id: number) => ({
+  queryKey: [...CLE, id, "tours"],
+  queryFn: () => api.lireTours(id),
+  staleTime: 0,
+});
+
+export const useTours = (id: number) => useQuery(lectureTours(id));
+export const useToursDe = (ids: number[]) => useQueries({ queries: ids.map(lectureTours) });
+
+/** Relit tout ce que l'écran montre. */
+export const relireTontines = () => requetes.refetchQueries({ queryKey: CLE, type: "active" });

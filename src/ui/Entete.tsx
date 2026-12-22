@@ -12,10 +12,14 @@ import { couleurs, espaces } from "./theme";
 export type PropsEntete = {
   titre: string;
   personnage: NomPersonnage;
-  onRetour: () => void;
+  /** Absent sur un onglet : on n'y revient pas en arrière. */
+  onRetour?: () => void;
   /** Le chiffre important de l'écran. Montré sur iPhone seulement. */
   plaque?: ReactNode;
 };
+
+/** Vrai là où l'en-tête montre la plaque : l'écran n'a pas à redire son chiffre. */
+export const AVEC_PLAQUE: boolean = false;
 
 /** Le haut du panneau blanc, sous l'en-tête. */
 export const HAUT_PANNEAU: ViewStyle = { borderTopRightRadius: 72, paddingTop: espaces.xl };
