@@ -6,10 +6,12 @@
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
+    "ios": "expo run:ios",
     "web": "expo start --web",
     "types": "tsc --noEmit",
     "style": "expo lint -- --max-warnings 0",
     "test": "jest",
+    "test:ios": "jest --preset jest-expo/ios",
     "verifier": "npm run types && npm run style && npm test"
   },
   "dependencies": {

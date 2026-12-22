@@ -5,6 +5,7 @@ import { Text } from "react-native";
 
 import Racine from "@/app/_layout";
 import GroupeEntree from "@/app/(entree)/_layout";
+import Bienvenue from "@/app/(entree)/index";
 import Groupe, { unstable_settings } from "@/app/(membre)/_layout";
 import Onglets, { unstable_settings as reglagesOnglets } from "@/app/(membre)/(onglets)/_layout";
 import { demanderEmpreinte } from "@/coeur/empreinte";
@@ -86,6 +87,15 @@ beforeEach(() => {
   useOuverture.setState({ levee: true });
   jest.mocked(demanderEmpreinte).mockClear();
   useJetons.setState({ etat: "chargement", jetons: null, expiree: false });
+});
+
+it("affiche les deux choix de bienvenue au démarrage sans session", async () => {
+  const app = await renderRouter({ ...routes, "(entree)/index": Bienvenue }, { initialUrl: "/" });
+  await waitFor(() => expect(useJetons.getState().etat).toBe("anonyme"));
+  expect(app.getByRole("button", { name: "Créer mon compte" })).toBeTruthy();
+  expect(app.getByRole("button", { name: "J’ai déjà un compte" })).toBeTruthy();
+  expect(app.queryByText("accueil")).toBeNull();
+  expect(demanderEmpreinte).not.toHaveBeenCalled();
 });
 
 it("ouvre l'accueil quand une session est déjà là", async () => {

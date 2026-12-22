@@ -7,6 +7,10 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "icon": "./assets/icone.png",
+    "ios": {
+      "bundleIdentifier": "app.nanvo.test",
+      "buildNumber": "1"
+    },
     "android": {
       "package": "app.nanvo.test",
       "versionCode": 1,
